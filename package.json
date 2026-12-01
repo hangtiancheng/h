@@ -1,0 +1,58 @@
+{
+  "name": "homepage",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.10.1",
+  "description": "homepage",
+  "keywords": [
+    "yukino",
+    "hangtiancheng",
+    "homepage"
+  ],
+  "license": "MIT",
+  "author": "https://github.com/hangtiancheng",
+  "type": "module",
+  "scripts": {
+    "turbo": "turbo run build",
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview",
+    "typecheck:chunk": "tsc -p tsconfig.build.json --noEmit",
+    "format": "prettier -w ./ --experimental-cli",
+    "lint": "eslint --fix --cache --quiet .",
+    "build:chunk": "tsc -p tsconfig.build.json",
+    "build:go": "go build ./...",
+    "typecheck": "tsc --noEmit",
+    "git:config": "git config user.name hangtiancheng && git config user.email '161043261@qq.com'",
+    "git:commit": "git add -A && git commit -m \"feat: Introduce new features\"",
+    "git:commit:skip": "git add -A && git commit -m \"feat: Introduce new features [skip ci]\"",
+    "git:push": "pnpm git:commit && git push origin main",
+    "git:push:skip": "pnpm git:commit:skip && git push origin main"
+  },
+  "lint-staged": {
+    "*.{json,jsonc,js,cjs,mjs,jsx,ts,cts,mts,tsx,html,vue,css,scss,md,mdx}": [
+      "sh -c 'pnpm format'"
+    ]
+  },
+  "dependencies": {
+    "@rspress/core": "^2.0.23",
+    "@rspress/plugin-sitemap": "^2.0.23",
+    "rspress-plugin-mermaid": "^1.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "prettier": "^3.9.9",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "turbo": "^2.11.7",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.1"
+  }
+}
