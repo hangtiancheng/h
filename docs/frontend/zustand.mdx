@@ -2,12 +2,10 @@
 title: "zustand"
 ---
 
-import { Tabs, Tab } from "@rspress/core/theme-original";
-
 ## 基本使用
 
-<Tabs>
-<Tab label="@/stores/cnt.ts" value="@/stores/cnt.ts">
+<Tabs items={["@/stores/cnt.ts", "@/App.tsx"]}>
+<Tab value="@/stores/cnt.ts">
 
 ```ts
 import { create } from "zustand";
@@ -34,7 +32,7 @@ export default useCntStore;
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import useCntStore from "@/stores/cnt";
@@ -100,8 +98,8 @@ console.log(newData, newData === data);
 
 ### zustand 使用 immer 中间件
 
-<Tabs>
-<Tab label="不使用 immer 中间件" value="不使用 immer 中间件">
+<Tabs items={["不使用 immer 中间件", "使用 immer 中间件"]}>
+<Tab value="不使用 immer 中间件">
 
 ```ts
 import { create } from "zustand";
@@ -132,7 +130,7 @@ export default useGroupStore;
 ```
 
 </Tab>
-<Tab label="使用 immer 中间件" value="使用 immer 中间件">
+<Tab value="使用 immer 中间件">
 
 ```ts
 import { create } from "zustand";
@@ -217,8 +215,8 @@ console.log(newObj, obj);
 | 使用状态切片 `<Second />`     | 组件更新 | 不更新   |
 | 使用 `useShallow` `<Third />` | 组件更新 | 不更新   |
 
-<Tabs>
-<Tab label="@/stores/kun.ts" value="@/stores/kun.ts">
+<Tabs items={["@/stores/kun.ts", "@/App.tsx"]}>
+<Tab value="@/stores/kun.ts">
 
 ```ts
 import { create } from "zustand";
@@ -260,7 +258,7 @@ export default useKunStore;
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import useKunStore from "./stores/kun";
@@ -349,8 +347,8 @@ export default function App() {
 - devtools 调试中间件
 - persist 持久化中间件
 
-<Tabs>
-<Tab label="@/stores/kun.ts" value="@/stores/kun.ts">
+<Tabs items={["@/stores/kun.ts", "immer", "immer + devtools", "immer + persist", "@/App.tsx"]}>
+<Tab value="@/stores/kun.ts">
 
 ```ts
 import { create } from "zustand";
@@ -392,7 +390,7 @@ export default useKunStore;
 ```
 
 </Tab>
-<Tab label="immer" value="immer">
+<Tab value="immer">
 
 ```tsx
 import { create } from "zustand";
@@ -435,7 +433,7 @@ export default useKunStore;
 ```
 
 </Tab>
-<Tab label="immer + devtools" value="immer + devtools">
+<Tab value="immer + devtools">
 
 ```ts
 import { create } from "zustand";
@@ -487,7 +485,7 @@ export default useKunStore;
 ```
 
 </Tab>
-<Tab label="immer + persist" value="immer + persist">
+<Tab value="immer + persist">
 
 ```ts
 import { create } from "zustand";
@@ -545,7 +543,7 @@ export default useKunStore;
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { useShallow } from "zustand/react/shallow";
@@ -582,8 +580,8 @@ export default function App() {
 
 ### 自定义 logger 中间件
 
-<Tabs>
-<Tab label="@/middlewares/logger.js" value="@/middlewares/logger.js">
+<Tabs items={["@/middlewares/logger.js", "@/stores/kun.js"]}>
+<Tab value="@/middlewares/logger.js">
 
 ```js
 export const logger = (fn) => (set, get, storeApi) => {
@@ -597,7 +595,7 @@ export const logger = (fn) => (set, get, storeApi) => {
 ```
 
 </Tab>
-<Tab label="@/stores/kun.js" value="@/stores/kun.js">
+<Tab value="@/stores/kun.js">
 
 ```js
 import { create } from "zustand";
@@ -652,8 +650,8 @@ subscribe 订阅: state 的**任意属性**改变时, 都会触发 listener 的�
 - 未使用 subscribe 订阅, 每次 age 改变时, 都会触发组件更新
 - 使用 subscribe 订阅, age 改变时, 不会触发组件更新; 只有 isYoung 状态改变时, 才会触发组件更新
 
-<Tabs>
-<Tab label="@/stores/user.ts" value="@/stores/user.ts">
+<Tabs items={["@/stores/user.ts", "未使用 subscribe 订阅", "使用 subscribe 订阅"]}>
+<Tab value="@/stores/user.ts">
 
 ```ts
 import { create } from "zustand";
@@ -678,7 +676,7 @@ export default useUserStore;
 ```
 
 </Tab>
-<Tab label="未使用 subscribe 订阅" value="未使用 subscribe 订阅">
+<Tab value="未使用 subscribe 订阅">
 
 ```tsx
 import useUserStore from "./stores/user";
@@ -719,7 +717,7 @@ export default function App() {
 ```
 
 </Tab>
-<Tab label="使用 subscribe 订阅" value="使用 subscribe 订阅">
+<Tab value="使用 subscribe 订阅">
 
 ```tsx
 import { useEffect, useState } from "react";
@@ -776,8 +774,8 @@ subscribe + subscribeWithSelector 中间件: state 的**指定属性**改变时,
 - 未使用 subscribeWithSelector 中间件: state 的任意属性改变时, 都会触发 listener 的调用
 - 使用 subscribeWithSelector 中间件: 仅 state 的 age 属性改变时, 才会触发 listener 的调用
 
-<Tabs>
-<Tab label="@/stores/user.ts" value="@/stores/user.ts">
+<Tabs items={["@/stores/user.ts", "@/App.tsx"]}>
+<Tab value="@/stores/user.ts">
 
 ```ts
 import { create } from "zustand";
@@ -805,7 +803,7 @@ export default useUserStore;
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { useEffect, useState } from "react";

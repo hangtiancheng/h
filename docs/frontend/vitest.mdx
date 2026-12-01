@@ -2,8 +2,6 @@
 title: "vitest"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## 第一个测试
 
 ### 配置
@@ -20,8 +18,8 @@ pnpm add -D \
   @vitest/ui
 ```
 
-<Tabs>
-<Tab label="vitest.config.ts" value="vitest.config.ts">
+<Tabs items={["vitest.config.ts", "src/App.tsx", "tests/App.test.tsx"]}>
+<Tab value="vitest.config.ts">
 
 ```ts
 // 配置合并
@@ -54,7 +52,7 @@ export default mergeConfig(
 ```
 
 </Tab>
-<Tab label="src/App.tsx" value="src/App.tsx">
+<Tab value="src/App.tsx">
 
 ```tsx
 import { useState } from "react";
@@ -78,7 +76,7 @@ export default App;
 ```
 
 </Tab>
-<Tab label="tests/App.test.tsx" value="tests/App.test.tsx">
+<Tab value="tests/App.test.tsx">
 
 ```tsx
 import { expect, test } from "vitest";
@@ -129,7 +127,7 @@ test("react act", () => {
 });
 ```
 
-<Callout type="warning" title="Pitfall 陷阱">
+<Callout type="warn" title="Pitfall 陷阱">
 
 事件派发只有在 container 被添加到文档时才有效, 即 `document.body.appendChild(container);`
 
@@ -137,8 +135,8 @@ test("react act", () => {
 
 ## 测试渲染
 
-<Tabs>
-<Tab label="src/components/toggle-purple.tsx" value="src/components/toggle-purple.tsx">
+<Tabs items={["src/components/toggle-purple.tsx", "tests/components/toggle-purple.test.tsx"]}>
+<Tab value="src/components/toggle-purple.tsx">
 
 ```tsx
 function TogglePurple({
@@ -164,7 +162,7 @@ export default TogglePurple;
 ```
 
 </Tab>
-<Tab label="tests/components/toggle-purple.test.tsx" value="tests/components/toggle-purple.test.tsx">
+<Tab value="tests/components/toggle-purple.test.tsx">
 
 ```tsx
 import { expect, test } from "vitest";
@@ -208,8 +206,8 @@ import { describe, test, it } from "vitest";
 
 如果 vitest 配置了 globals 全局 API, 则 @testing-library/react 会使用全局的 afterEach() 自动调用 cleanup(), 卸载通过 render() 挂载的 react 组件树
 
-<Tabs>
-<Tab label="vitest.config.ts" value="vitest.config.ts">
+<Tabs items={["vitest.config.ts", "tests/setup-jsdom.ts", "json [tsconfig[.app].json]"]}>
+<Tab value="vitest.config.ts">
 
 ```ts
 import { defineConfig } from "vitest/config";
@@ -227,7 +225,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="tests/setup-jsdom.ts" value="tests/setup-jsdom.ts">
+<Tab value="tests/setup-jsdom.ts">
 
 ```ts
 // 保留样式
@@ -238,7 +236,7 @@ import "@testing-library/jest-dom/vitest";
 ```
 
 </Tab>
-<Tab label="json [tsconfig[.app].json]" value="json [tsconfig[.app].json]">
+<Tab value="json [tsconfig[.app].json]">
 
 ```json [tsconfig[.app].json]
 {
@@ -286,8 +284,8 @@ describe("TogglePurple", () => {
 
 ## 测试用户交互
 
-<Tabs>
-<Tab label="错误示例" value="错误示例">
+<Tabs items={["错误示例", "tests/components/toggle-purple.test.tsx"]}>
+<Tab value="错误示例">
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -315,7 +313,7 @@ describe("TogglePurple", () => {
 ```
 
 </Tab>
-<Tab label="tests/components/toggle-purple.test.tsx" value="tests/components/toggle-purple.test.tsx">
+<Tab value="tests/components/toggle-purple.test.tsx">
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -496,8 +494,8 @@ describe("CircleProperty", () => {
 
 ### Why
 
-<Tabs>
-<Tab label="@/components/button.tsx" value="@/components/button.tsx">
+<Tabs items={["@/components/button.tsx", "@/components/button.css", "tests/components/button.test.tsx"]}>
+<Tab value="@/components/button.tsx">
 
 ```tsx
 import { useState, type ComponentProps, type MouseEvent } from "react";
@@ -527,7 +525,7 @@ export default Button;
 ```
 
 </Tab>
-<Tab label="@/components/button.css" value="@/components/button.css">
+<Tab value="@/components/button.css">
 
 ```css
 .active {
@@ -537,7 +535,7 @@ export default Button;
 ```
 
 </Tab>
-<Tab label="tests/components/button.test.tsx" value="tests/components/button.test.tsx">
+<Tab value="tests/components/button.test.tsx">
 
 ```tsx
 import { render, screen } from "@testing-library/react";
@@ -584,8 +582,8 @@ pnpm add -D \
   @vitest/ui
 ```
 
-<Tabs>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tabs items={["vite.config.ts", "tests/components/button.test.tsx"]}>
+<Tab value="vite.config.ts">
 
 ```ts
 /// <reference types="vitest/config" />
@@ -619,7 +617,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="tests/components/button.test.tsx" value="tests/components/button.test.tsx">
+<Tab value="tests/components/button.test.tsx">
 
 ```tsx
 import Button from "@/components/button";
@@ -653,8 +651,8 @@ it("should display red color after user click", async () => {
 - [Aria role](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles)
 - [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
 
-<Tabs>
-<Tab label="src/components/note-item.tsx" value="src/components/note-item.tsx">
+<Tabs items={["src/components/note-item.tsx", "tests/components/note-item.test.tsx"]}>
+<Tab value="src/components/note-item.tsx">
 
 ```tsx
 <button
@@ -674,7 +672,7 @@ it("should display red color after user click", async () => {
 ```
 
 </Tab>
-<Tab label="tests/components/note-item.test.tsx" value="tests/components/note-item.test.tsx">
+<Tab value="tests/components/note-item.test.tsx">
 
 ```tsx
 import NoteItem from "@/components/note-item";
@@ -726,8 +724,8 @@ describe("NoteItem", () => {
 - `vi.importActual()`
 - ...
 
-<Tabs>
-<Tab label="mock 接口" value="mock 接口">
+<Tabs items={["mock 接口", "替换 jotai 中的 useAtomValue"]}>
+<Tab value="mock 接口">
 
 ```tsx
 import { getNotes } from "@/api/note";
@@ -829,7 +827,7 @@ describe("NoteList", () => {
 ```
 
 </Tab>
-<Tab label="替换 jotai 中的 useAtomValue" value="替换 jotai 中的 useAtomValue">
+<Tab value="替换 jotai 中的 useAtomValue">
 
 ```tsx
 import EditModal from "@/components/edit-modal";
@@ -930,8 +928,8 @@ describe("EditModal", () => {
 
 ### 配置
 
-<Tabs>
-<Tab label="tests/vitest.setup.ts" value="tests/vitest.setup.ts">
+<Tabs items={["tests/vitest.setup.ts", "vitest.config.ts"]}>
+<Tab value="tests/vitest.setup.ts">
 
 ```ts
 // 保留样式
@@ -973,7 +971,7 @@ afterAll(() => worker.stop());
 ```
 
 </Tab>
-<Tab label="vitest.config.ts" value="vitest.config.ts">
+<Tab value="vitest.config.ts">
 
 ```ts
 import { defineConfig } from "vitest/config";

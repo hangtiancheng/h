@@ -2,8 +2,6 @@
 title: "network"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## performance
 
 - 首次内容绘制 FCP, First Contentful Paint: 从页面开始加载到浏览器首次渲染出内容的时间 (用户首次看到内容的时间, 内容可以是首段文本或首张图片)
@@ -244,8 +242,8 @@ SSE 是基于 HTTP 的服务器推送技术, 允许服务器主动向客户端�
 - SSE 特点: SSE 适用于服务器向客户端单向推送实时数据的场景
 - 对比 SSE 和 WebSocket: SSE 更简单, 更轻量, 性能更好, 但 SSE 只支持服务器到客户端的单向数据流, WebSocket 支持全双工通信
 
-<Tabs>
-<Tab label="index.html" value="index.html">
+<Tabs items={["index.html", "server.js", "vite.config.js"]}>
+<Tab value="index.html">
 
 ```html
 <!DOCTYPE html>
@@ -271,7 +269,7 @@ SSE 是基于 HTTP 的服务器推送技术, 允许服务器主动向客户端�
 ```
 
 </Tab>
-<Tab label="server.js" value="server.js">
+<Tab value="server.js">
 
 ```js
 import express from "express";
@@ -310,7 +308,7 @@ app.listen(port, () => {
 ```
 
 </Tab>
-<Tab label="vite.config.js" value="vite.config.js">
+<Tab value="vite.config.js">
 
 ```js
 import { defineConfig } from "vite";
@@ -584,7 +582,7 @@ HTTP 是无状态协议, cookie 以键值对的形式存储状态, 每次向同�
 
 IndexedDB 是一个 KV 存储的非关系型数据库
 
-<Callout type="warning">
+<Callout type="warn">
 
 同源: 协议, 域名 (包括子域名), 端口号都相同
 
@@ -623,8 +621,8 @@ http-server -p 2024
 http-server -p 2025
 ```
 
-<Tabs>
-<Tab label="cors/2024/index.html" value="cors/2024/index.html">
+<Tabs items={["cors/2024/index.html", "cors/2025/index.html"]}>
+<Tab value="cors/2024/index.html">
 
 ```html
 <!DOCTYPE html>
@@ -659,7 +657,7 @@ http-server -p 2025
 ```
 
 </Tab>
-<Tab label="cors/2025/index.html" value="cors/2025/index.html">
+<Tab value="cors/2025/index.html">
 
 ```html
 <!DOCTYPE html>
@@ -791,7 +789,7 @@ HTTP 缓存是保存资源副本的技术, 提高页面性能, 减少网络流�
 
 JS 是单线程的: JS 的主要任务是处理用户交互, 操作 DOM; 如果 JS 是多线程的, 可能操作 DOM 冲突, 例如两个线程同时操作一个 DOM, 一个修改另一个删除
 
-<Callout type="warning">
+<Callout type="warn">
 
 渲染 UI 和执行 JS 代码是互斥的: 渲染 UI 时, 不能执行 JS 代码; 执行 JS 代码时, 不能渲染 UI
 
@@ -906,8 +904,8 @@ function setData() {
 
 原理: HTML 文件的 `<script>` 标签没有跨域限制
 
-<Tabs>
-<Tab label="frontend (localhost:5500)" value="frontend (localhost:5500)">
+<Tabs items={["frontend (localhost:5500)", "backend (localhost:8080)"]}>
+<Tab value="frontend (localhost:5500)">
 
 ```html
 <!doctype html>
@@ -940,7 +938,7 @@ function setData() {
 ```
 
 </Tab>
-<Tab label="backend (localhost:8080)" value="backend (localhost:8080)">
+<Tab value="backend (localhost:8080)">
 
 ```js
 import http from "node:http";
@@ -1177,8 +1175,8 @@ document.addEventListener(
 controller.abort();
 ```
 
-<Tabs>
-<Tab label="html" value="html">
+<Tabs items={["html", "html 2"]}>
+<Tab value="html">
 
 ```html
 <!-- 点击 child, 输出: Parent capture -> Child 1 -> Child 2 -> Child 3 -> Parent bubble (目标阶段的监听器按注册顺序执行, 不区分 capture) -->
@@ -1203,7 +1201,7 @@ controller.abort();
 ```
 
 </Tab>
-<Tab label="html 2" value="html 2">
+<Tab value="html 2">
 
 ```html
 <!-- 点击 child, 输出: Parent Capture -> Child 1 -> Child 2 -> Child 3 (stopPropagation 不阻止同一元素上的其他监听器, 但会阻止冒泡到 parent) -->

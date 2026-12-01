@@ -1,0 +1,5 @@
+{
+  "title": "base",
+  "root": true,
+  "pages": ["index", "css", "git", "go", "js", "linux", "network"]
+}

@@ -2,8 +2,6 @@
 title: "redis"
 ---
 
-import { Tabs, Tab } from "@rspress/core/theme-original";
-
 REmote DIctionary Service 内存 kv 数据库
 
 ## 使用 redis
@@ -659,8 +657,8 @@ rdb dump.rdb -c memory --bytes 10240 -f redis.csv
 - 对于删除大 set, 使用 sscan 命令, 每批扫描 100 个元素, 再使用 srem 命令, 每批删除扫描到的 100 个元素
 - 对于删除大 zset (sorted set), 使用 zremrangebyrank 命令, 每批删除 rank 最小的 100 个元素
 
-<Tabs>
-<Tab label="删除大 hash" value="删除大 hash">
+<Tabs items={["删除大 hash", "删除大 list", "删除大 set", "删除大 zset"]}>
+<Tab value="删除大 hash">
 
 ```js
 import { createClient } from "redis";
@@ -708,7 +706,7 @@ async function main() {
 
 </Tab>
 
-<Tab label="删除大 list" value="删除大 list">
+<Tab value="删除大 list">
 
 ```js
 import { createClient } from "redis";
@@ -745,7 +743,7 @@ async function main() {
 
 </Tab>
 
-<Tab label="删除大 set" value="删除大 set">
+<Tab value="删除大 set">
 
 ```js
 import { createClient } from "redis";
@@ -790,7 +788,7 @@ async function main() {
 
 </Tab>
 
-<Tab label="删除大 zset" value="删除大 zset">
+<Tab value="删除大 zset">
 
 ```js
 import { createClient } from "redis";
@@ -854,8 +852,8 @@ redis 管道是客户端的批量发送/接收机制: 客户端一次性发送�
 
 ### redis 事务
 
-<Tabs>
-<Tab label="redis 支持事务" value="redis 支持事务">
+<Tabs items={["redis 支持事务", "redis 不支持事务回滚"]}>
+<Tab value="redis 支持事务">
 
 ```shell
 set count 1
@@ -867,7 +865,7 @@ get count  # 1
 ```
 
 </Tab>
-<Tab label="redis 不支持事务回滚" value="redis 不支持事务回滚">
+<Tab value="redis 不支持事务回滚">
 
 ```shell
 set name yukino

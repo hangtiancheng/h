@@ -2,8 +2,6 @@
 title: "next.js"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 - AI, 提供 AI SDK
 - SSR, Server-Side Rendering 服务器端渲染
 - SSG, Static Site Generation 静态站点生成
@@ -38,8 +36,8 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-<Tabs>
-<Tab label="memo" value="memo">
+<Tabs items={["memo", "useMemo"]}>
+<Tab value="memo">
 
 ```tsx
 // 如果没有 React Compiler, 则需要手动 memo 缓存组件, useMemo 缓存值, useCallback 缓存函数以优化重新渲染
@@ -69,7 +67,7 @@ const ExpensiveComponent = memo(function ExpensiveComponent({ data, onClick }) {
 ```
 
 </Tab>
-<Tab label="useMemo" value="useMemo">
+<Tab value="useMemo">
 
 ```tsx
 function ExpensiveComponent({ data, onClick }) {
@@ -144,8 +142,8 @@ app/about
 └── template.tsx
 ```
 
-<Tabs>
-<Tab label="layout.tsx" value="layout.tsx">
+<Tabs items={["layout.tsx", "template.tsx", "{yukino,yukino2}/page.tsx", "loading.tsx", "error.tsx"]}>
+<Tab value="layout.tsx">
 
 ```tsx
 "use client";
@@ -187,7 +185,7 @@ export default AboutLayout;
 ```
 
 </Tab>
-<Tab label="template.tsx" value="template.tsx">
+<Tab value="template.tsx">
 
 ```tsx
 "use client";
@@ -219,7 +217,7 @@ export default AboutTemplate;
 ```
 
 </Tab>
-<Tab label="{yukino,yukino2}/page.tsx" value="{yukino,yukino2}/page.tsx">
+<Tab value="{yukino,yukino2}/page.tsx">
 
 ```tsx
 // about/page.tsx
@@ -252,7 +250,7 @@ export default function AboutYukino2Page() {
 ```
 
 </Tab>
-<Tab label="loading.tsx" value="loading.tsx">
+<Tab value="loading.tsx">
 
 ```tsx
 function LoadingComponent() {
@@ -263,7 +261,7 @@ export default LoadingComponent;
 ```
 
 </Tab>
-<Tab label="error.tsx" value="error.tsx">
+<Tab value="error.tsx">
 
 ```tsx
 "use client"; // Error 组件必须是客户端组件
@@ -356,8 +354,8 @@ redirect("/login", RedirectType.replace);
 - `about/[...idList]` 捕获多个参数
 - `about-id/[[...optionalList]]` 捕获多个参数 (可选)
 
-<Tabs>
-<Tab label="tsx [about/[id]]" value="tsx [about/[id]]">
+<Tabs items={["tsx [about/[id]]", "tsx [about/[...idList]]", "tsx [about-id/[[...optionalList]]]"]}>
+<Tab value="tsx [about/[id]]">
 
 ```tsx [about/[id]]
 "use client";
@@ -372,7 +370,7 @@ export default function AboutIdPage() {
 ```
 
 </Tab>
-<Tab label="tsx [about/[...idList]]" value="tsx [about/[...idList]]">
+<Tab value="tsx [about/[...idList]]">
 
 ```tsx [about/[...idList]]
 "use client";
@@ -392,7 +390,7 @@ export default function AboutIdListPage() {
 ```
 
 </Tab>
-<Tab label="tsx [about-id/[[...optionalList]]]" value="tsx [about-id/[[...optionalList]]]">
+<Tab value="tsx [about-id/[[...optionalList]]]">
 
 ```tsx [about-id/[[...optionalList]]]
 "use client";
@@ -602,8 +600,8 @@ export async function POST(request: NextRequest) {
 pnpm add ai @ai-sdk/deepseek @ai-sdk/react
 ```
 
-<Tabs>
-<Tab label="api/chat/route.ts" value="api/chat/route.ts">
+<Tabs items={["api/chat/route.ts", "ai/chat.tsx", "ai/page.tsx"]}>
+<Tab value="api/chat/route.ts">
 
 ```tsx
 import { createDeepSeek } from "@ai-sdk/deepseek";
@@ -634,7 +632,7 @@ export async function POST(request: NextRequest) {
 ```
 
 </Tab>
-<Tab label="ai/chat.tsx" value="ai/chat.tsx">
+<Tab value="ai/chat.tsx">
 
 ```tsx
 "use client";
@@ -680,7 +678,7 @@ export default function Chat({ ref }: IProps) {
 ```
 
 </Tab>
-<Tab label="ai/page.tsx" value="ai/page.tsx">
+<Tab value="ai/page.tsx">
 
 ```tsx
 "use client";
@@ -1014,8 +1012,8 @@ export default async function Home() {
 - 使用 import 导入图片时, 不需要指定宽高
 - 立即加载 `loading="eager"`, 预加载 `preload`, 更推荐使用立即加载
 
-<Tabs>
-<Tab label="tsconfig.json" value="tsconfig.json">
+<Tabs items={["tsconfig.json", "home/page.tsx"]}>
+<Tab value="tsconfig.json">
 
 ```json
 {
@@ -1029,7 +1027,7 @@ export default async function Home() {
 ```
 
 </Tab>
-<Tab label="home/page.tsx" value="home/page.tsx">
+<Tab value="home/page.tsx">
 
 ```tsx
 import Image from "next/image";
@@ -1091,8 +1089,8 @@ export default async function Home() {
 
 ### 内联脚本
 
-<Tabs>
-<Tab label="方式 1" value="方式 1">
+<Tabs items={["方式 1", "方式 2"]}>
+<Tab value="方式 1">
 
 ```tsx
 import Script from "next/script";
@@ -1125,7 +1123,7 @@ export default async function Home() {
 ```
 
 </Tab>
-<Tab label="方式 2" value="方式 2">
+<Tab value="方式 2">
 
 ```tsx
 import Script from "next/script";
@@ -1209,8 +1207,8 @@ export default nextConfig;
 
 方法 2: 自定义 loader + CDN
 
-<Tabs>
-<Tab label="next.config.ts" value="next.config.ts">
+<Tabs items={["next.config.ts", "image-loader.ts"]}>
+<Tab value="next.config.ts">
 
 ```ts
 import type { NextConfig } from "next";
@@ -1230,7 +1228,7 @@ export default nextConfig;
 ```
 
 </Tab>
-<Tab label="image-loader.ts" value="image-loader.ts">
+<Tab value="image-loader.ts">
 
 ```ts
 export default function imageLoader({
@@ -1268,8 +1266,8 @@ export default async function AboutIdPage({
 
 ## MDX
 
-<Tabs>
-<Tab label="next.config.js" value="next.config.js">
+<Tabs items={["next.config.js", "mdx-components.tsx", "my-component.tsx", "page.mdx"]}>
+<Tab value="next.config.js">
 
 ```js
 import createMDX from "@next/mdx";
@@ -1286,7 +1284,7 @@ export default withMDX(nextConfig);
 ```
 
 </Tab>
-<Tab label="mdx-components.tsx" value="mdx-components.tsx">
+<Tab value="mdx-components.tsx">
 
 ```tsx
 import type { MDXComponents } from "mdx/types";
@@ -1302,7 +1300,7 @@ export function useMDXComponents(): MDXComponents {
 ```
 
 </Tab>
-<Tab label="my-component.tsx" value="my-component.tsx">
+<Tab value="my-component.tsx">
 
 ```tsx
 "use client";
@@ -1321,7 +1319,7 @@ export default function MyComponent() {
 ```
 
 </Tab>
-<Tab label="page.mdx" value="page.mdx">
+<Tab value="page.mdx">
 
 ```mdx
 import MyComponent from "./my-component";
@@ -1385,8 +1383,8 @@ const [state, formAction, isPending] = useActionState<IState, FormData>(
 );
 ```
 
-<Tabs>
-<Tab label="lib/login/actions.ts" value="lib/login/actions.ts">
+<Tabs items={["lib/login/actions.ts", "login/pages.tsx"]}>
+<Tab value="lib/login/actions.ts">
 
 ```ts
 import { z } from "zod";
@@ -1419,7 +1417,7 @@ export async function action(
 ```
 
 </Tab>
-<Tab label="login/pages.tsx" value="login/pages.tsx">
+<Tab value="login/pages.tsx">
 
 ```tsx
 "use client";
@@ -1455,8 +1453,8 @@ export default function Login() {
 
 ## 环境变量
 
-<Tabs>
-<Tab label="package.json" value="package.json">
+<Tabs items={["package.json", "page.tsx"]}>
+<Tab value="package.json">
 
 ```json
 {
@@ -1467,7 +1465,7 @@ export default function Login() {
 ```
 
 </Tab>
-<Tab label="page.tsx" value="page.tsx">
+<Tab value="page.tsx">
 
 ```ts
 "use client";
@@ -1509,8 +1507,8 @@ pnpm add @types/negotiator -D
 
 HTTP 请求头字段 `Accept-Language` 客户端的偏好语言, 例如 `Accept-Language: zh-CN`
 
-<Tabs>
-<Tab label="i18n/index.ts" value="i18n/index.ts">
+<Tabs items={["i18n/index.ts", "i18n/en.json", "i18n/zh.json", "i18n/ja.json"]}>
+<Tab value="i18n/index.ts">
 
 ```ts
 // 支持的语言
@@ -1530,7 +1528,7 @@ export async function getResource(locale: string): Promise<IResource> {
 ```
 
 </Tab>
-<Tab label="i18n/en.json" value="i18n/en.json">
+<Tab value="i18n/en.json">
 
 ```json
 {
@@ -1541,7 +1539,7 @@ export async function getResource(locale: string): Promise<IResource> {
 ```
 
 </Tab>
-<Tab label="i18n/zh.json" value="i18n/zh.json">
+<Tab value="i18n/zh.json">
 
 ```json
 {
@@ -1552,7 +1550,7 @@ export async function getResource(locale: string): Promise<IResource> {
 ```
 
 </Tab>
-<Tab label="i18n/ja.json" value="i18n/ja.json">
+<Tab value="i18n/ja.json">
 
 ```json
 {
@@ -1567,8 +1565,8 @@ export async function getResource(locale: string): Promise<IResource> {
 
 ### Demo
 
-<Tabs>
-<Tab label="proxy.ts" value="proxy.ts">
+<Tabs items={["proxy.ts", "tsx [app/[lang]/home/switch-i18n.tsx]", "tsx [app/[lang]/home/page.tsx]"]}>
+<Tab value="proxy.ts">
 
 ```ts
 // 获取客户端的偏好语言
@@ -1603,7 +1601,7 @@ export const config: ProxyConfig = {
 ```
 
 </Tab>
-<Tab label="tsx [app/[lang]/home/switch-i18n.tsx]" value="tsx [app/[lang]/home/switch-i18n.tsx]">
+<Tab value="tsx [app/[lang]/home/switch-i18n.tsx]">
 
 ```tsx [app/[lang]/home/switch-i18n.tsx]
 "use client";
@@ -1633,7 +1631,7 @@ export default function SwitchI18n({ lang }: { lang: string }) {
 ```
 
 </Tab>
-<Tab label="tsx [app/[lang]/home/page.tsx]" value="tsx [app/[lang]/home/page.tsx]">
+<Tab value="tsx [app/[lang]/home/page.tsx]">
 
 ```tsx [app/[lang]/home/page.tsx]
 import { getResource } from "@/i18n";
@@ -1661,8 +1659,8 @@ export default async function Home({
 
 ## next.config
 
-<Tabs>
-<Tab label="next.config.ts" value="next.config.ts">
+<Tabs items={["next.config.ts", "next/constants 内置常量"]}>
+<Tab value="next.config.ts">
 
 ```ts
 import { PHASE_DEVELOPMENT_SERVER, PHASE_TYPE } from "next/constants";
@@ -1680,7 +1678,7 @@ export default (phase: PHASE_TYPE): NextConfig => {
 ```
 
 </Tab>
-<Tab label="next/constants 内置常量" value="next/constants 内置常量">
+<Tab value="next/constants 内置常量">
 
 ```ts
 export declare const PHASE_EXPORT = "phase-export"; // 静态站点导出阶段

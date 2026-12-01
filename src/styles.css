@@ -1,0 +1,128 @@
+@import "tailwindcss" source("./");
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+@theme {
+  --font-sans:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono:
+    "Yukino", "Maple Mono", Menlo, "Cascadia Code", "Sarasa Gothic SC",
+    "PingFang SC", "Microsoft YaHei", monospace;
+}
+
+:root {
+  --color-fd-primary: #4d7900;
+  --color-fd-ring: #629900;
+  --brand: #76b900;
+}
+
+.dark {
+  --color-fd-primary: #a3d929;
+  --color-fd-ring: #8fd400;
+  --brand: #8fd400;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 24%, transparent);
+}
+
+.home-content {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem);
+}
+
+.home-hero {
+  margin-bottom: clamp(2rem, 6vw, 5rem);
+}
+
+.home-hero h1,
+.home-hero-subtitle {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.home-hero h1 {
+  color: var(--color-fd-primary);
+}
+
+.home-hero > p:not(.home-hero-subtitle) {
+  margin-top: 1.25rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-actions a {
+  display: inline-flex;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.5rem;
+  font-weight: 600;
+}
+
+.home-actions p:first-child a {
+  background: var(--color-fd-primary);
+  color: var(--color-fd-background);
+}
+
+.home-actions a:hover {
+  opacity: 0.8;
+}
+
+@media (min-width: 56rem) {
+  .home-sections {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.document-content h2 {
+  border-bottom: 1px solid var(--color-fd-border);
+  padding-bottom: 0.45rem;
+}
+
+.document-content thead {
+  background: var(--color-fd-muted);
+}
+
+.document-content tbody tr:nth-child(even) {
+  background: var(--color-fd-muted);
+}
+
+.mermaid-diagram {
+  margin-block: 1.5rem;
+  overflow-x: auto;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  background: var(--color-fd-card);
+}
+
+.mermaid-diagram svg {
+  margin-inline: auto;
+}
+
+.resume-frame {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--fd-nav-height, 64px));
+  border: 0;
+}
+
+@media print {
+  body:has(.resume-frame) #nd-nav {
+    display: none;
+  }
+}

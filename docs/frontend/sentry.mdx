@@ -2,8 +2,6 @@
 title: "yukino-sentry"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 **框架无关**的浏览器监控、埋点 SDK
 
 ## 分层架构
@@ -364,8 +362,8 @@ rrweb 的 checkoutEveryNms 按窗口长度 3s 定期生成新的全量 DOM 快�
 
 ## 框架集成
 
-<Tabs>
-<Tab label="react 集成" value="react 集成">
+<Tabs items={["react 集成", "vue 集成"]}>
+<Tab value="react 集成">
 
 ```ts
 export class ReactErrorBoundary extends Component<Props, State> {
@@ -398,7 +396,7 @@ export class ReactErrorBoundary extends Component<Props, State> {
 ```
 
 </Tab>
-<Tab label="vue 集成" value="vue 集成">
+<Tab value="vue 集成">
 
 ```ts
 export const vuePlugin: Plugin = (app, options: InitOptions) => {

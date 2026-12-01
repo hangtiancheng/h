@@ -183,3 +183,5 @@ dist-rollup/
 
 dist-tsup/
 **/dist-tsup/
+
+.tanstack/

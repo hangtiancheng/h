@@ -2,14 +2,12 @@
 title: "react server components"
 ---
 
-import { Tabs, Tab } from "@rspress/core/theme-original";
-
 ## Server Components without a Server
 
 > Compare to SSG?
 
-<Tabs>
-<Tab label="client" value="client">
+<Tabs items={["client", "server"]}>
+<Tab value="client">
 
 ```js
 // bundle.js
@@ -30,7 +28,7 @@ function Page({ page }) {
 ```
 
 </Tab>
-<Tab label="server" value="server">
+<Tab value="server">
 
 ```js
 // api.js

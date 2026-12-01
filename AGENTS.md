@@ -2,10 +2,10 @@
 
 Ignore chunks directory
 
-## Docs site (Rspress v2)
+## Docs site
 
-- Static site built with Rspress v2 (`@rspress/core`): config in `rspress.config.ts`, content in `docs/`, theme overrides in `theme/`, static assets in `docs/public/`.
-- `pnpm dev` / `pnpm build` / `pnpm preview`; build output goes to `out/`, deployed to GitHub Pages under base `/h`.
-- Navbar comes from `docs/_nav.json`; per-section sidebars come from `docs/<section>/_meta.json`.
-- `Tabs`, `Tab`, and `Callout` are imported per page from `@rspress/core/theme-original` (e.g. `import { Tabs, Tab, Callout } from "@rspress/core/theme-original";`); `mermaid` code blocks are rendered by `rspress-plugin-mermaid`.
-- `llms: true` emits `llms.txt`, `llms-full.txt`, and a Markdown version of every page (page URL with `.html` replaced by `.md`).
+- Fumadocs UI and MDX on TanStack Start. Configuration is in `vite.config.ts` and `source.config.ts`, content is in `docs/`, and static assets are in `public/`.
+- `pnpm dev` / `pnpm build` / `pnpm preview`. GitHub Pages serves the static `out/` directory at base `/h`.
+- Navigation is configured in `src/components/layout.tsx`. Each section's `meta.json` controls its sidebar order.
+- MDX provides Fumadocs `Tabs`, `Tab`, `Callout`, `Accordions`, and `Accordion`. Mermaid fences render via `remarkMdxMermaid`.
+- The build emits a sitemap, a static search index, `llms.txt`, `llms-full.txt`, and each page as Markdown alongside its HTML output.

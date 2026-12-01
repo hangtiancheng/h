@@ -2,8 +2,6 @@
 title: "js/ts"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## 错误处理方式
 
 |                            | `try/catch` | `window.onerror` | `window.addEventListener('error')` | `window.addEventListener('unhandledrejection')` |
@@ -68,7 +66,8 @@ const { promise, resolve, reject } = Promise.withResolvers();
 
 ### 实现 Promise
 
-<Callout type="details" title="Promise">
+<Accordions>
+<Accordion title="Promise">
 
 ```ts
 /**
@@ -473,7 +472,8 @@ class MyPromise<T = any> {
 export default MyPromise;
 ```
 
-</Callout>
+</Accordion>
+</Accordions>
 
 ## 模块化
 
@@ -849,8 +849,8 @@ Web Worker 有以下限制
 
 ### 基本使用
 
-<Tabs>
-<Tab label="main 主线程" value="main 主线程">
+<Tabs items={["main 主线程", "worker 子线程"]}>
+<Tab value="main 主线程">
 
 ```js
 // 主线程创建一个 worker 子线程
@@ -877,7 +877,7 @@ worker.onmessage = function (e) {
 ```
 
 </Tab>
-<Tab label="worker 子线程" value="worker 子线程">
+<Tab value="worker 子线程">
 
 ```js
 // worker 子线程监听主线程发送的消息
@@ -971,8 +971,8 @@ function foo() {}        const obj = {}         const arr = []
 
 ## TS 装饰器
 
-<Tabs>
-<Tab label="类装饰器" value="类装饰器">
+<Tabs items={["类装饰器", "属性装饰器", "方法装饰器", "参数装饰器"]}>
+<Tab value="类装饰器">
 
 ```ts
 const ClassDecoratorInst: ClassDecorator = (target) => {
@@ -990,7 +990,7 @@ console.log(sugar.name); // NewSugar
 ```
 
 </Tab>
-<Tab label="属性装饰器" value="属性装饰器">
+<Tab value="属性装饰器">
 
 ```ts
 const PropDecoratorInst: PropertyDecorator = (target, propKey) => {
@@ -1019,7 +1019,7 @@ console.log(sugar.sub(1, 2)); // -1
 ```
 
 </Tab>
-<Tab label="方法装饰器" value="方法装饰器">
+<Tab value="方法装饰器">
 
 ```ts
 const MethodDecoratorInst: MethodDecorator = (
@@ -1055,7 +1055,7 @@ console.log(sugar.name); // newSugarInst
 ```
 
 </Tab>
-<Tab label="参数装饰器" value="参数装饰器">
+<Tab value="参数装饰器">
 
 ```ts
 const ParamDecoratorInst: ParameterDecorator = (
@@ -1232,8 +1232,8 @@ type InferredType2 /** number */ = TryInferType<{
 
 ### 案例
 
-<Tabs>
-<Tab label="Demo 1" value="Demo 1">
+<Tabs items={["Demo 1", "Demo 2", "Demo 3"]}>
+<Tab value="Demo 1">
 
 ```ts
 type Arr = ["a", "b", "c"];
@@ -1255,7 +1255,7 @@ type InferredType = TryInferType<Arr>;
 ```
 
 </Tab>
-<Tab label="Demo 2" value="Demo 2">
+<Tab value="Demo 2">
 
 ```ts
 // FirstElemType
@@ -1300,7 +1300,7 @@ type InferredType /** ["b", "c"] */ = TryInferType<Arr>;
 ```
 
 </Tab>
-<Tab label="Demo 3" value="Demo 3">
+<Tab value="Demo 3">
 
 ```ts
 type Arr = [1, 2, 3, 4, 5];

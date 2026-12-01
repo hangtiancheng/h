@@ -14,9 +14,9 @@
   "type": "module",
   "scripts": {
     "turbo": "turbo run build",
-    "dev": "rspress dev",
-    "build": "rspress build",
-    "preview": "rspress preview",
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview --mode static-preview",
     "typecheck:chunk": "tsc -p tsconfig.build.json --noEmit",
     "format": "prettier -w ./ --experimental-cli",
     "lint": "eslint --fix --cache --quiet .",
@@ -35,24 +35,34 @@
     ]
   },
   "dependencies": {
-    "@rspress/core": "^2.0.23",
-    "@rspress/plugin-sitemap": "^2.0.23",
-    "rspress-plugin-mermaid": "^1.0.3"
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.170.0",
+    "fumadocs-core": "^16.19.8",
+    "fumadocs-mdx": "^15.6.4",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@^16.19.8",
+    "github-slugger": "^2.0.0",
+    "mermaid": "^12.4.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.6.0",
     "prettier": "^3.9.9",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.5",
     "turbo": "^2.11.7",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.71.1"
+    "typescript-eslint": "^8.71.1",
+    "vite": "^8.4.0"
   }
 }

@@ -2,8 +2,6 @@
 title: "vite"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## Webpack
 
 ### 基本概念
@@ -70,8 +68,8 @@ vite 以原生 esm 方式提供源码 `<script type="module" src="/src/main.js" 
 2. 如果依赖项中有多个内部模块 (例如 lodash-es 有超过 600 个内部模块), 则浏览器需要发送多个 http 请求, 导致网络拥塞; vite 将有多个内部模块的 esm 依赖项转换为单个模块, 浏览器只需要发送一个 HTTP 请求
 3. 依赖预构建的产物缓存到 `node_modules/.vite/deps` 目录, 方便 vite 转换导入路径
 
-<Tabs>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tabs items={["vite.config.ts", "App.vue"]}>
+<Tab value="vite.config.ts">
 
 ```ts
 import { defineConfig } from "vite";
@@ -88,7 +86,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <script setup lang="ts">
@@ -252,8 +250,8 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 - 对于 .module.css, 会修改选择器名: `.name` => `._[name]_[hash:base64:5]_[line]`, 实现样式隔离
 - 对于 `<style scoped>` vue 标签, 会修改为属性选择器: `.name` => `.name[data-v-[hash:base64:8]]`, 实现样式隔离
 
-<Tabs>
-<Tab label="index.css" value="index.css">
+<Tabs items={["index.css", "index.module.css", "postcss index.module.css", "App.vue", "postcss App.vue"]}>
+<Tab value="index.css">
 
 ```css
 .wrapper {
@@ -264,7 +262,7 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 ```
 
 </Tab>
-<Tab label="index.module.css" value="index.module.css">
+<Tab value="index.module.css">
 
 ```css
 .wrapper {
@@ -275,7 +273,7 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 ```
 
 </Tab>
-<Tab label="postcss index.module.css" value="postcss index.module.css">
+<Tab value="postcss index.module.css">
 
 ```css
 ._wrapper_[hash:base64:5]_[line] {
@@ -286,7 +284,7 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <style scoped>
@@ -299,7 +297,7 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 ```
 
 </Tab>
-<Tab label="postcss App.vue" value="postcss App.vue">
+<Tab value="postcss App.vue">
 
 ```css
 .wrapper[data-v-<hash:base64:8>] {
@@ -314,8 +312,8 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 
 ## resolve.alias
 
-<Tabs>
-<Tab label="tsconfig.app.json" value="tsconfig.app.json">
+<Tabs items={["tsconfig.app.json", "vite.config.ts"]}>
+<Tab value="tsconfig.app.json">
 
 ```json
 {
@@ -328,7 +326,7 @@ vite 先将 App.vue 代码编译为 JS 代码, 浏览器请求 App.vue 时, vite
 ```
 
 </Tab>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tab value="vite.config.ts">
 
 ```ts
 import { fileURLToPath, URL } from "node:url";
@@ -382,15 +380,15 @@ export default defineConfig({
    - `Access-Control-Allow-Credentials: true` 服务器是否允许跨域请求携带凭据
    - `Access-Control-Allow-Methods: "GET,POST,PUT,DELETE,OPTIONS"` 用于响应预检请求, 指定实际请求允许使用的请求方法
 
-<Callout type="warning">
+<Callout type="warn">
   不能同时使用 `Access-Control-Allow-Origin: "*"` 和
   `Access-Control-Allow-Credentials: true`
 </Callout>
 
 ## hmr 模块热替换
 
-<Tabs>
-<Tab label="vite plugin" value="vite plugin">
+<Tabs items={["vite plugin", "client"]}>
+<Tab value="vite plugin">
 
 ```ts
 function hotUpdate(): Plugin {
@@ -408,7 +406,7 @@ function hotUpdate(): Plugin {
 ```
 
 </Tab>
-<Tab label="client" value="client">
+<Tab value="client">
 
 ```ts
 // Required Conditional Guard

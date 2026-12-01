@@ -2,8 +2,6 @@
 title: "css"
 ---
 
-import { Tabs, Tab } from "@rspress/core/theme-original";
-
 ## 速记
 
 - 子元素 my-auto 在父元素 flex, 父元素 grid 或父元素 relative 子元素 `absolute top-[value] bottom-[value]` 时可以实现垂直居中
@@ -560,8 +558,8 @@ absolute 绝对或 fixed 固定定位的元素, 会脱离文档流, 成为定位
 
 #### 定位元素在包含块的中间
 
-<Tabs>
-<Tab label="方式 1" value="方式 1">
+<Tabs items={["方式 1", "方式 2", "方式 3"]}>
+<Tab value="方式 1">
 
 ```css
 .container {
@@ -581,7 +579,7 @@ absolute 绝对或 fixed 固定定位的元素, 会脱离文档流, 成为定位
 ```
 
 </Tab>
-<Tab label="方式 2" value="方式 2">
+<Tab value="方式 2">
 
 ```css
 .container {
@@ -602,7 +600,7 @@ absolute 绝对或 fixed 固定定位的元素, 会脱离文档流, 成为定位
 ```
 
 </Tab>
-<Tab label="方式 3" value="方式 3">
+<Tab value="方式 3">
 
 ```css
 .container {
@@ -796,8 +794,8 @@ y 垂直
 
 ## `@keyframes` 关键帧
 
-<Tabs>
-<Tab label="方式 1" value="方式 1">
+<Tabs items={["方式 1", "方式 2"]}>
+<Tab value="方式 1">
 
 ```css
 @keyframes rotate {
@@ -811,7 +809,7 @@ y 垂直
 ```
 
 </Tab>
-<Tab label="方式 2" value="方式 2">
+<Tab value="方式 2">
 
 ```css
 @keyframes rotate {
@@ -875,8 +873,8 @@ screen 屏幕
 - 大屏幕 992px ~ 1200px
 - 超大屏幕 1200px ~ ∞
 
-<Tabs>
-<Tab label="写法 1" value="写法 1">
+<Tabs items={["写法 1", "写法 2"]}>
+<Tab value="写法 1">
 
 ```css
 /* 超小屏幕 */
@@ -894,7 +892,7 @@ screen 屏幕
 ```
 
 </Tab>
-<Tab label="写法 2" value="写法 2">
+<Tab value="写法 2">
 
 ```html
 <!-- 超小屏幕 -->

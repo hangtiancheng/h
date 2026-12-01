@@ -2,8 +2,6 @@
 title: "pinia"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## 使用 Pinia
 
 ```ts
@@ -102,8 +100,8 @@ userStore.$onAction(
 
 使用 setup 语法糖创建的 store 仓库实例没有 $reset 方法, 需要手动实现
 
-<Tabs>
-<Tab label="@/stores/count.ts" value="@/stores/count.ts">
+<Tabs items={["@/stores/count.ts", "@/App.vue"]}>
+<Tab value="@/stores/count.ts">
 
 ```ts
 import { defineStore } from "pinia";
@@ -145,7 +143,7 @@ export const useCntStore = defineStore("count", () => {
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -187,15 +185,15 @@ const subCnt = () => cnt.value.v--;
 - localStorage: 数据存储到磁盘, 没有过期时间
 - sessionStorage: 数据缓存到内存, 会话结束时自动清除
 
-<Callout type="warning">
+<Callout type="warn">
 
 - 页面刷新后, store 仓库缓存的 state 状态丢失
 - 对于组合式 store 仓库实例, 必须递归调用 `toRaw(store.$state)` 将 $state 转换为普通对象
 
 </Callout>
 
-<Tabs>
-<Tab label="@/utils/deepToRaw.js" value="@/utils/deepToRaw.js">
+<Tabs items={["@/utils/deepToRaw.js", "@/main.ts"]}>
+<Tab value="@/utils/deepToRaw.js">
 
 ```js
 import { isRef, unref } from "vue";
@@ -228,7 +226,7 @@ export function deepToRaw(observed) {
 ```
 
 </Tab>
-<Tab label="@/main.ts" value="@/main.ts">
+<Tab value="@/main.ts">
 
 ```ts
 import { deepToRaw } from "@/utils/deepToRaw";

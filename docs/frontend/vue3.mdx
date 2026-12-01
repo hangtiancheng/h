@@ -2,8 +2,6 @@
 title: "vue3"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## MVVM 架构
 
 **MVVM**, Model-View-ViewModel
@@ -284,7 +282,7 @@ const addCnt2 = () => {
    - 例: 原序列 2,3,4,0,6,1 的最长递增子序列为 2,3,4,6
    - 将原 vnode 序列的最长递增子序列作为参照序列, 复用, 新增或删除不在参照序列中的节点
 
-<Callout type="warning" title="v-for 的 key">
+<Callout type="warn" title="v-for 的 key">
 
 - 错误实践: 使用索引 index (拼接其他值) 作为 key
 - 正确实践: 使用唯一 id 作为 key
@@ -540,8 +538,8 @@ const readonlyFullName = computed<string>(
 
 ### watch
 
-<Tabs>
-<Tab label="Demo 1" value="Demo 1">
+<Tabs items={["Demo 1", "Demo 2", "Demo 3"]}>
+<Tab value="Demo 1">
 
 ```ts
 const refObj = ref(
@@ -569,7 +567,7 @@ watch(
 ```
 
 </Tab>
-<Tab label="Demo 2" value="Demo 2">
+<Tab value="Demo 2">
 
 ```ts
 const reactiveObj = reactive(
@@ -597,7 +595,7 @@ watch(
 ```
 
 </Tab>
-<Tab label="Demo 3" value="Demo 3">
+<Tab value="Demo 3">
 
 ```ts
 const name = ref("yukino");
@@ -738,8 +736,8 @@ const reactiveArr_ = reactive([6, 6, 6]);
 
 子组件
 
-<Tabs>
-<Tab label="写法 1" value="写法 1">
+<Tabs items={["写法 1", "写法 2", "写法 3", "写法 4"]}>
+<Tab value="写法 1">
 
 ```vue
 <script lang="ts" setup>
@@ -761,7 +759,7 @@ console.log("[Child] attrs:", attrs);
 ```
 
 </Tab>
-<Tab label="写法 2" value="写法 2">
+<Tab value="写法 2">
 
 ```ts
 import { toRefs, useAttrs } from "vue";
@@ -786,7 +784,7 @@ console.log("[ChildDemo] props:", str, refStr, reactiveArr);
 ```
 
 </Tab>
-<Tab label="写法 3" value="写法 3">
+<Tab value="写法 3">
 
 ```ts
 const props = defineProps<{
@@ -799,7 +797,7 @@ console.log("[ChildDemo] props:", props.str, props.refStr, props.reactiveArr);
 ```
 
 </Tab>
-<Tab label="写法 4" value="写法 4">
+<Tab value="写法 4">
 
 ```ts
 const props = withDefaults(
@@ -823,8 +821,8 @@ console.log("[ChildDemo] props:", props.str, props.refStr, props.reactiveArr);
 
 ### Grandparent 传 Child
 
-<Tabs>
-<Tab label="GrandparentDemo.vue" value="GrandparentDemo.vue">
+<Tabs items={["GrandparentDemo.vue", "ParentDemo.vue", "ChildDemo.vue"]}>
+<Tab value="GrandparentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -845,7 +843,7 @@ const addA = (da: number) => (a.value += da);
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -870,7 +868,7 @@ console.log("[ParentDemo] attrs:", attrs);
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -904,8 +902,8 @@ console.log("[ChildDemo] attrs:", attrs);
 
 子组件
 
-<Tabs>
-<Tab label="写法 1" value="写法 1">
+<Tabs items={["写法 1", "写法 2", "写法 3 (推荐)"]}>
+<Tab value="写法 1">
 
 ```vue
 <script lang="ts" setup>
@@ -929,7 +927,7 @@ const emitToParent2 = () => {
 ```
 
 </Tab>
-<Tab label="写法 2" value="写法 2">
+<Tab value="写法 2">
 
 ```ts
 // 子组件使用 defineEmits 定义自定义事件
@@ -949,7 +947,7 @@ const emitToParent2 = () => {
 ```
 
 </Tab>
-<Tab label="写法 3 (推荐)" value="写法 3 (推荐)">
+<Tab value="写法 3 (推荐)">
 
 ```ts
 // 子组件使用 defineEmits 定义自定义事件
@@ -994,8 +992,8 @@ const receiveFromChild = (...args: unknown[]) => console.log(args);
 
 子组件使用 defineExpose 暴露接口, 包括属性和方法
 
-<Tabs>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tabs items={["ChildDemo.vue", "ParentDemo.vue"]}>
+<Tab value="ChildDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1011,7 +1009,7 @@ defineExpose({
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1042,8 +1040,8 @@ onMounted(() => {
 
 BoyDemo.vue -> ParentDemo.vue (forward) -> GirlDemo.vue
 
-<Tabs>
-<Tab label="BoyDemo.vue" value="BoyDemo.vue">
+<Tabs items={["BoyDemo.vue", "ParentDemo.vue", "GirlDemo.vue"]}>
+<Tab value="BoyDemo.vue">
 
 ```vue
 <!-- Boy 组件使用 defineEmits 定义自定义事件 -->
@@ -1068,7 +1066,7 @@ const emitArgs = () => {
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <!-- 父组件为子组件的自定义事件绑定回调函数
@@ -1101,7 +1099,7 @@ const receiveArgs = (flag_: boolean, timestamp_: string) => {
 ```
 
 </Tab>
-<Tab label="GirlDemo.vue" value="GirlDemo.vue">
+<Tab value="GirlDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1124,8 +1122,8 @@ defineProps<{
 
 BoyDemo 发布, GirlDemo 订阅, 无需父组件参与
 
-<Tabs>
-<Tab label="bus.ts" value="bus.ts">
+<Tabs items={["bus.ts", "BoyDemo.vue", "GirlDemo.vue"]}>
+<Tab value="bus.ts">
 
 ```ts
 // type TCallback = (...args: any[]) => void | Promise<void>
@@ -1183,7 +1181,7 @@ export default new Bus();
 ```
 
 </Tab>
-<Tab label="BoyDemo.vue" value="BoyDemo.vue">
+<Tab value="BoyDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1203,7 +1201,7 @@ const emitArgs = () => {
 ```
 
 </Tab>
-<Tab label="GirlDemo.vue" value="GirlDemo.vue">
+<Tab value="GirlDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1262,8 +1260,8 @@ emitter.on("*", (evName, args) => console.log("[*]:", evName, args));
 
 provide/inject: 祖先 provide 提供, 并 inject 注入到后代, 实现祖孙通信
 
-<Tabs>
-<Tab label="GrandparentDemo.vue" value="GrandparentDemo.vue">
+<Tabs items={["GrandparentDemo.vue", "ParentDemo.vue", "ChildDemo.vue"]}>
+<Tab value="GrandparentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1285,7 +1283,7 @@ provide("colorKey" /** key */, colorVal /** value */);
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1306,7 +1304,7 @@ const injectedColor = inject<Ref<string>>(
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1434,8 +1432,8 @@ const check = (item: ITreeNode) => console.log(item);
 
 不要创建组件的 ref 对象, 避免不必要的性能开销, 可以使用 shallowRef 代替 ref, 也可以使用 markRaw 跳过代理
 
-<Tabs>
-<Tab label="写法 1 (推荐)" value="写法 1 (推荐)">
+<Tabs items={["写法 1 (推荐)", "写法 2", "写法 3"]}>
+<Tab value="写法 1 (推荐)">
 
 ```vue
 <script lang="ts" setup>
@@ -1467,7 +1465,7 @@ const options = reactive([
 ```
 
 </Tab>
-<Tab label="写法 2" value="写法 2">
+<Tab value="写法 2">
 
 ```vue
 <script lang="ts">
@@ -1507,7 +1505,7 @@ const options = reactive([
 ```
 
 </Tab>
-<Tab label="写法 3" value="写法 3">
+<Tab value="写法 3">
 
 ```vue
 <script lang="ts" setup>
@@ -1555,8 +1553,8 @@ const options = reactive([
 3. 作用域插槽
 4. 动态插槽
 
-<Tabs>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tabs items={["ChildDemo.vue", "ParentDemo.vue", "ParentDemo.vue动态插槽"]}>
+<Tab value="ChildDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1594,7 +1592,7 @@ const users = reactive([
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1624,7 +1622,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue动态插槽" value="ParentDemo.vue动态插槽">
+<Tab value="ParentDemo.vue动态插槽">
 
 ```vue
 <script lang="ts" setup>
@@ -1697,8 +1695,8 @@ const popupVisible = ref(false);
 | 3   | `[loading]`          | 正在接收响应体                     |
 | 4   | `[done]`             | 请求结束, 数据传输成功或失败       |
 
-<Tabs>
-<Tab label="public/data.json" value="public/data.json">
+<Tabs items={["public/data.json", "@/utils/axios.ts", "ChildAsync.vue", "ChildSkeleton.vue", "ParentDemo.vue"]}>
+<Tab value="public/data.json">
 
 ```json
 {
@@ -1712,7 +1710,7 @@ const popupVisible = ref(false);
 ```
 
 </Tab>
-<Tab label="@/utils/axios.ts" value="@/utils/axios.ts">
+<Tab value="@/utils/axios.ts">
 
 ```ts
 // 原生 AJAX
@@ -1736,7 +1734,7 @@ export const myAxios = {
 ```
 
 </Tab>
-<Tab label="ChildAsync.vue" value="ChildAsync.vue">
+<Tab value="ChildAsync.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1752,7 +1750,7 @@ const { data } = await myAxios.get<{ data: unknown }>("/data.json");
 ```
 
 </Tab>
-<Tab label="ChildSkeleton.vue" value="ChildSkeleton.vue">
+<Tab value="ChildSkeleton.vue">
 
 ```vue
 <template>
@@ -1762,7 +1760,7 @@ const { data } = await myAxios.get<{ data: unknown }>("/data.json");
 ```
 
 </Tab>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1799,8 +1797,8 @@ const ChildAsync = defineAsyncComponent(
 3. exclude 属性: 不缓存指定 name 的组件
 4. max 属性: 最大缓存组件数, 如果实际组件数 > max, 则使用 LRU 算法计算具体缓存哪些组件
 
-<Tabs>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tabs items={["ParentDemo.vue", "BoyDemo.vue", "GirlDemo.vue"]}>
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1821,7 +1819,7 @@ const flag = ref<boolean>(true);
 ```
 
 </Tab>
-<Tab label="BoyDemo.vue" value="BoyDemo.vue">
+<Tab value="BoyDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1839,7 +1837,7 @@ const age = ref(0);
 ```
 
 </Tab>
-<Tab label="GirlDemo.vue" value="GirlDemo.vue">
+<Tab value="GirlDemo.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -1892,8 +1890,8 @@ onDeactivated(() => {
 
 前置要求: 安装 [tailwindcss](https://tailwindcss.com/docs/installation/using-vite) 和 [animate.css](https://animate.style/)
 
-<Tabs>
-<Tab label="Demo 1" value="Demo 1">
+<Tabs items={["Demo 1", "Demo 2"]}>
+<Tab value="Demo 1">
 
 ```vue
 <script lang="ts" setup>
@@ -1934,7 +1932,7 @@ const flag = ref<boolean>(true);
 ```
 
 </Tab>
-<Tab label="Demo 2" value="Demo 2">
+<Tab value="Demo 2">
 
 ```vue
 <script lang="ts" setup>
@@ -2333,8 +2331,8 @@ function vitePluginVueTsx(): Plugin {
 - 支持多个 v-model: v-model 预定义的属性名是 `modelValue`, 事件名是 `update:modelValue`, 支持自定义 v-model 的属性名, 事件名
 - v-model 修饰符: `.trim`, `.number`, `.lazy`, 支持自定义修饰符 `v-model.customModifier`
 
-<Tabs>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tabs items={["ParentDemo.vue", "ChildDemo.vue"]}>
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -2353,7 +2351,7 @@ const text = ref<string>("Awesome Vue");
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -2629,8 +2627,8 @@ useBase64str(imgRef).then((res) => {
 - MutationObserver 监听整个 DOM 树的改变
 - ResizeObserver 监听元素宽高的改变
 
-<Tabs>
-<Tab label="main.ts" value="main.ts">
+<Tabs items={["main.ts", "App.vue"]}>
+<Tab value="main.ts">
 
 ```ts
 import App from "./App.vue";
@@ -2669,7 +2667,7 @@ app.mount("#app");
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -2698,8 +2696,8 @@ onMounted(() => {
 
 ## 全局变量 `app.config.globalProperties`
 
-<Tabs>
-<Tab label="main.ts" value="main.ts">
+<Tabs items={["main.ts", "App.vue"]}>
+<Tab value="main.ts">
 
 ```ts
 import { createApp } from "vue";
@@ -2734,7 +2732,7 @@ app.mount("#app");
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <template>
@@ -2762,8 +2760,8 @@ console.log(app?.proxy?.$encoding.jsonMarshal({ name: "yukino", age: 23 }));
 - Vue 插件可以是一个有 install 方法的对象
 - 也可以直接是一个安装函数
 
-<Tabs>
-<Tab label="ToastDemo.vue" value="ToastDemo.vue">
+<Tabs items={["ToastDemo.vue", "main.ts", "App.vue"]}>
+<Tab value="ToastDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -2788,7 +2786,7 @@ defineExpose({
 ```
 
 </Tab>
-<Tab label="main.ts" value="main.ts">
+<Tab value="main.ts">
 
 ```ts
 import "animate.css";
@@ -2829,7 +2827,7 @@ app.mount("#app");
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <template>
@@ -2944,8 +2942,8 @@ const addItem3 = async () => {
 
 ### `:deep()` 样式穿透
 
-<Tabs>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tabs items={["ParentDemo.vue", "ChildDemo.vue", "HTML", "CSS (未使用样式穿透)", "CSS (使用样式穿透)"]}>
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -2975,7 +2973,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <template>
@@ -2992,7 +2990,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="HTML" value="HTML">
+<Tab value="HTML">
 
 ```html
 <main data-v-[parent-hash:base64:8] class="wrap">
@@ -3001,7 +2999,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="CSS (未使用样式穿透)" value="CSS (未使用样式穿透)">
+<Tab value="CSS (未使用样式穿透)">
 
 ```html
 <!-- ChildDemo -->
@@ -3020,7 +3018,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="CSS (使用样式穿透)" value="CSS (使用样式穿透)">
+<Tab value="CSS (使用样式穿透)">
 
 ```html
 <!-- ChildDemo -->
@@ -3049,8 +3047,8 @@ import ChildDemo from "./ChildDemo.vue";
 
 ### `:slotted()` 插槽选择器
 
-<Tabs>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tabs items={["ParentDemo.vue", "ChildDemo.vue"]}>
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -3065,7 +3063,7 @@ import ChildDemo from "./ChildDemo.vue";
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <template>
@@ -3292,8 +3290,8 @@ const Btn = (props: IProps, ctx: any /** { attrs, emit, slots } */) => {
 
 ### defineSlots
 
-<Tabs>
-<Tab label="ParentDemo.vue" value="ParentDemo.vue">
+<Tabs items={["ParentDemo.vue", "ChildDemo.vue"]}>
+<Tab value="ParentDemo.vue">
 
 ```vue
 <script setup lang="ts">
@@ -3322,7 +3320,7 @@ const list = [
 ```
 
 </Tab>
-<Tab label="ChildDemo.vue" value="ChildDemo.vue">
+<Tab value="ChildDemo.vue">
 
 ```vue
 <!-- 泛型支持 -->
@@ -3364,22 +3362,22 @@ defineSlots<{
 
 在项目根目录下创建环境变量文件 `.env.development`, `.env.production`, 修改 `package.json`
 
-<Tabs>
-<Tab label=".env.development" value=".env.development">
+<Tabs items={[".env.development", ".env.production", "package.json", "pnpm dev", "pnpm build && pnpm preview"]}>
+<Tab value=".env.development">
 
 ```shell
 VITE_CUSTOM_ENV = '[VITE_CUSTOM_ENV] development'
 ```
 
 </Tab>
-<Tab label=".env.production" value=".env.production">
+<Tab value=".env.production">
 
 ```shell
 VITE_CUSTOM_ENV = '[VITE_CUSTOM_ENV] production'
 ```
 
 </Tab>
-<Tab label="package.json" value="package.json">
+<Tab value="package.json">
 
 ```json
 {
@@ -3392,7 +3390,7 @@ VITE_CUSTOM_ENV = '[VITE_CUSTOM_ENV] production'
 ```
 
 </Tab>
-<Tab label="pnpm dev" value="pnpm dev">
+<Tab value="pnpm dev">
 
 ```ts
 console.log("import.meta.env:", import.meta.env);
@@ -3407,7 +3405,7 @@ console.log("import.meta.env:", import.meta.env);
 ```
 
 </Tab>
-<Tab label="pnpm build && pnpm preview" value="pnpm build && pnpm preview">
+<Tab value="pnpm build && pnpm preview">
 
 ```ts
 console.log("import.meta.env:", import.meta.env);
@@ -3446,8 +3444,8 @@ export default ({ mode }: { mode: string }) => {
 
 优点: CSS, JS 隔离
 
-<Tabs>
-<Tab label="btn.js" value="btn.js">
+<Tabs items={["btn.js", "btn2.js", "index.html"]}>
+<Tab value="btn.js">
 
 ```js
 class Btn extends HTMLElement {
@@ -3492,7 +3490,7 @@ window.customElements.define("d2vue-btn", Btn);
 ```
 
 </Tab>
-<Tab label="btn2.js" value="btn2.js">
+<Tab value="btn2.js">
 
 ```js
 class Btn2 extends HTMLElement {
@@ -3537,7 +3535,7 @@ window.customElements.define("d2vue-btn2", Btn2);
 ```
 
 </Tab>
-<Tab label="index.html" value="index.html">
+<Tab value="index.html">
 
 ```html
 <!doctype html>
@@ -3561,8 +3559,8 @@ window.customElements.define("d2vue-btn2", Btn2);
 
 ### Vue 中使用 Web Component 自定义元素
 
-<Tabs>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tabs items={["vite.config.ts", "d2vue-btn.ce.vue", "App.vue"]}>
+<Tab value="vite.config.ts">
 
 ```ts
 import { defineConfig } from "vite";
@@ -3584,7 +3582,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="d2vue-btn.ce.vue" value="d2vue-btn.ce.vue">
+<Tab value="d2vue-btn.ce.vue">
 
 ```vue
 <script setup lang="ts">
@@ -3610,7 +3608,7 @@ defineProps<{ item: { name: string; age: number } }>();
 ```
 
 </Tab>
-<Tab label="App.vue" value="App.vue">
+<Tab value="App.vue">
 
 ```vue
 <script setup lang="ts">

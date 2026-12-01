@@ -2,8 +2,6 @@
 title: "react-router"
 ---
 
-import { Tabs, Tab } from "@rspress/core/theme-original";
-
 ## 数据模式, 声明模式
 
 - 推荐使用数据模式
@@ -11,8 +9,8 @@ import { Tabs, Tab } from "@rspress/core/theme-original";
 
 ### 数据模式
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/main.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import Home from "@/pages/Home";
@@ -32,7 +30,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/main.tsx" value="@/main.tsx">
+<Tab value="@/main.tsx">
 
 ```tsx
 import { createRoot } from "react-dom/client";
@@ -107,8 +105,8 @@ http {
 
 ## useNavigate 编程式导航
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/App.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import App from "@/App";
@@ -132,7 +130,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { useNavigate } from "react-router";
@@ -164,8 +162,8 @@ export default function App() {
 - 布局路由: 没有 path 属性, 只提供统一的页面布局
 - 前缀路由: 没有 Component 或 element 属性, 只提供统一的路由前缀
 
-<Tabs>
-<Tab label="嵌套路由" value="嵌套路由">
+<Tabs items={["嵌套路由", "索引路由", "布局路由", "前缀路由"]}>
+<Tab value="嵌套路由">
 
 ```tsx
 import Home from "@/pages/Home";
@@ -198,7 +196,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="索引路由" value="索引路由">
+<Tab value="索引路由">
 
 ```tsx
 import Layout from "@/pages/Layout";
@@ -224,7 +222,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="布局路由" value="布局路由">
+<Tab value="布局路由">
 
 ```tsx
 import { lazy } from "react";
@@ -249,7 +247,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="前缀路由" value="前缀路由">
+<Tab value="前缀路由">
 
 ```tsx
 import { Outlet } from "react-router";
@@ -288,8 +286,8 @@ export const router = createBrowserRouter([
 
 ### hook: useSearchParams (url 查询参数)
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/pages/Home.tsx", "@/pages/About.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import { lazy } from "react";
@@ -313,7 +311,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/pages/Home.tsx" value="@/pages/Home.tsx">
+<Tab value="@/pages/Home.tsx">
 
 ```tsx
 import { NavLink, useNavigate } from "react-router";
@@ -334,7 +332,7 @@ export default function Home() {
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 import { useSearchParams, useLocation } from "react-router";
@@ -371,8 +369,8 @@ export default function About() {
 
 ### hook: useParams (url 路径参数)
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/pages/About.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import { lazy } from "react";
@@ -396,7 +394,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 // http://localhost:5173/about/1/原神
@@ -421,8 +419,8 @@ export default function About() {
 
 使用 state 传递的参数, url 中不显示, 不方便通过 url 分享
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/pages/Home.tsx", "@/pages/About.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import { lazy } from "react";
@@ -446,7 +444,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/pages/Home.tsx" value="@/pages/Home.tsx">
+<Tab value="@/pages/Home.tsx">
 
 ```tsx
 import { NavLink, useNavigate } from "react-router";
@@ -471,7 +469,7 @@ export default function Home() {
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 import { useLocation } from "react-router";
@@ -503,8 +501,8 @@ export default function About() {
   - `navigation.state`: idle 空闲, loading 加载, submitting 提交
   - 路由导航时, 导航状态 idle -> loading -> idle
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/App.tsx", "@/pages/Home.tsx", "@/pages/About.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import App from "@/App";
@@ -553,7 +551,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { Outlet, useNavigate, useNavigation } from "react-router";
@@ -580,7 +578,7 @@ export default function App() {
 ```
 
 </Tab>
-<Tab label="@/pages/Home.tsx" value="@/pages/Home.tsx">
+<Tab value="@/pages/Home.tsx">
 
 ```tsx
 import { NavLink } from "react-router";
@@ -597,7 +595,7 @@ export default function Home() {
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 import { NavLink } from "react-router";
@@ -627,8 +625,8 @@ export default function About() {
 
 loader 或 action 抛出错误时, fallback 到 ErrorBoundary
 
-<Tabs>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tabs items={["vite.config.ts", "@/router/index.tsx", "@/App.tsx", "@/pages/About.tsx", "@/pages/Fallback.tsx"]}>
+<Tab value="vite.config.ts">
 
 ```ts
 import { defineConfig, type Plugin } from "vite";
@@ -682,7 +680,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import App from "@/App";
@@ -727,7 +725,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { Outlet, useNavigate, useNavigation } from "react-router";
@@ -761,7 +759,7 @@ export default function App() {
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 import { useState } from "react";
@@ -818,7 +816,7 @@ export default function About() {
 ```
 
 </Tab>
-<Tab label="@/pages/Fallback.tsx" value="@/pages/Fallback.tsx">
+<Tab value="@/pages/Fallback.tsx">
 
 ```tsx
 import { useRouteError } from "react-router";
@@ -930,8 +928,8 @@ navigate(
 
 需要配合 loader 使用
 
-<Tabs>
-<Tab label="@/router/index.tsx" value="@/router/index.tsx">
+<Tabs items={["@/router/index.tsx", "@/App.tsx", "@/pages/Home.tsx", "@/pages/About.tsx"]}>
+<Tab value="@/router/index.tsx">
 
 ```tsx
 import App from "@/App";
@@ -973,7 +971,7 @@ export const router = createBrowserRouter([
 ```
 
 </Tab>
-<Tab label="@/App.tsx" value="@/App.tsx">
+<Tab value="@/App.tsx">
 
 ```tsx
 import { Outlet, useNavigate } from "react-router";
@@ -993,7 +991,7 @@ export default function App() {
 ```
 
 </Tab>
-<Tab label="@/pages/Home.tsx" value="@/pages/Home.tsx">
+<Tab value="@/pages/Home.tsx">
 
 ```tsx
 import { NavLink } from "react-router";
@@ -1010,7 +1008,7 @@ export default function Home() {
 ```
 
 </Tab>
-<Tab label="@/pages/About.tsx" value="@/pages/About.tsx">
+<Tab value="@/pages/About.tsx">
 
 ```tsx
 import { NavLink, useLoaderData } from "react-router";

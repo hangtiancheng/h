@@ -2,8 +2,6 @@
 title: "mysql"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## 连接管理
 
 ### 连接与命令
@@ -235,7 +233,7 @@ create index <index_name> on <table_name> (<column_name1>, <column_name2>, ...);
 - where c = 3
 - where b = 2 and c = 3
 
-<Callout type="warning">
+<Callout type="warn">
 
 > - 联合索引的最左匹配原则, 遇到范围查询 (例如 `>, <`) 时, 会停止匹配, 即范围查询的字段会使用联合索引, 范围查询字段后面的字段不会使用联合索引
 > - 对于 `>=, <=, between, like` 前缀匹配的范围查询, 不会停止匹配
@@ -714,7 +712,7 @@ delete from table ... where id = 1;
 - 一个事务插入新记录时, 判断插入位置是否被其他事务加了间隙锁或临键锁, 如果插入位置被其他事务加了间隙锁或临键锁, 则插入操作会被阻塞
 - 阻塞期间, 该事务会生成一个插入意向锁, 锁的状态设置为 waiting, 直到其他事务提交, 释放间隙锁或临键锁
 
-<Callout type="warning">
+<Callout type="warn">
 
 - granted 状态的锁, 表示事务获取到锁
 - waiting 状态的锁, 表示事务没有获取到锁
@@ -1735,8 +1733,8 @@ select name from users where id = 2 for update; -- transaction A; jane_doe
 
 ## sql 注入
 
-<Tabs>
-<Tab label="Demo 1" value="Demo 1">
+<Tabs items={["Demo 1", "Demo 2", "Demo 3", "Demo 4"]}>
+<Tab value="Demo 1">
 
 ```js
 const sql = `SELECT username, email FROM member WHERE id = '${id}'`;
@@ -1751,7 +1749,7 @@ const sql = `SELECT username, email FROM member WHERE id = '${id}'`;
 ```
 
 </Tab>
-<Tab label="Demo 2" value="Demo 2">
+<Tab value="Demo 2">
 
 ```js
 const sql = `SELECT id, email FROM member WHERE username = '${name}'`;
@@ -1772,7 +1770,7 @@ const sql2 = `SELECT id, email FROM member WHERE username = ('${name}')`;
 ```
 
 </Tab>
-<Tab label="Demo 3" value="Demo 3">
+<Tab value="Demo 3">
 
 ```js
 const sql = `DELETE FROM message WHERE id = '${id}'`;
@@ -1784,7 +1782,7 @@ const sql = `DELETE FROM message WHERE id = '${id}'`;
 ```
 
 </Tab>
-<Tab label="Demo 4" value="Demo 4">
+<Tab value="Demo 4">
 
 ```js
 const sql = `SELECT username, id, email FROM member WHERE username LIKE '%${name}%'`;

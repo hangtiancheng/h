@@ -2,8 +2,6 @@
 title: "vue-router"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 ## 使用 vue-router
 
 | API              | 说明                       |
@@ -13,8 +11,8 @@ import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
 | `useRoute()`     | 获取路由对象               |
 | `useRouter()`    | 获取路由器对象             |
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/App.vue", "@/main.ts"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 import {
@@ -46,7 +44,7 @@ export default router;
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <script setup lang="ts">
@@ -65,7 +63,7 @@ import { RouterView } from "vue-router";
 ```
 
 </Tab>
-<Tab label="@/main.ts" value="@/main.ts">
+<Tab value="@/main.ts">
 
 ```ts
 import { createApp } from "vue";
@@ -124,8 +122,8 @@ popstate 事件
 
 路由组件可以有一个唯一的名字
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/App.vue"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 import {
@@ -157,7 +155,7 @@ export default router;
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <template>
@@ -212,8 +210,8 @@ const routeJump2next = (delta?: number) => {
 3. window.history.state
 4. 路由前置守卫
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/views/LoginView.vue", "@/views/RegisterView.vue"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 const routes: Array<RouteRecordRaw> = [
@@ -238,7 +236,7 @@ const routes: Array<RouteRecordRaw> = [
 ```
 
 </Tab>
-<Tab label="@/views/LoginView.vue" value="@/views/LoginView.vue">
+<Tab value="@/views/LoginView.vue">
 
 ```ts
 import { useRouter } from "vue-router";
@@ -273,7 +271,7 @@ const routeJumpByParams = (user: User) => {
 ```
 
 </Tab>
-<Tab label="@/views/RegisterView.vue" value="@/views/RegisterView.vue">
+<Tab value="@/views/RegisterView.vue">
 
 ```ts
 import { isProxy, isReactive, isRef } from "vue";
@@ -362,8 +360,8 @@ const routes: Array<RouteRecordRaw> = [
 
 ## 嵌套路由
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/views/HomeView.vue"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 const routes: Array<RouteRecordRaw> = [
@@ -393,7 +391,7 @@ const routes: Array<RouteRecordRaw> = [
 ```
 
 </Tab>
-<Tab label="@/views/HomeView.vue" value="@/views/HomeView.vue">
+<Tab value="@/views/HomeView.vue">
 
 ```vue
 <template>
@@ -411,8 +409,8 @@ const routes: Array<RouteRecordRaw> = [
 
 ## 具名 `<RouterView />`, 路由别名, 路由重定向
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/App.vue"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 const routes: Array<RouteRecordRaw> = [
@@ -467,7 +465,7 @@ const routes: Array<RouteRecordRaw> = [
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <script setup lang="ts">
@@ -506,8 +504,8 @@ import { RouterView } from "vue-router";
 
 `router.beforeEach((to, from, next) => void)`
 
-<Tabs>
-<Tab label="写法 1" value="写法 1">
+<Tabs items={["写法 1", "写法 2"]}>
+<Tab value="写法 1">
 
 ```ts
 const whitelist: string[] = ["/register", "/login"];
@@ -530,7 +528,7 @@ router.beforeEach(
 ```
 
 </Tab>
-<Tab label="写法 2" value="写法 2">
+<Tab value="写法 2">
 
 ```ts
 const whitelist: string[] = ["/register", "/login"];
@@ -553,8 +551,8 @@ router.beforeEach((to) => {
 
 Demo: Progress Bar
 
-<Tabs>
-<Tab label="@/components/ProgressBar.vue" value="@/components/ProgressBar.vue">
+<Tabs items={["@/components/ProgressBar.vue", "@/main.ts"]}>
+<Tab value="@/components/ProgressBar.vue">
 
 ```vue
 <script lang="ts" setup>
@@ -606,7 +604,7 @@ defineExpose({ loadStart, loadEnd });
 ```
 
 </Tab>
-<Tab label="@/main.ts" value="@/main.ts">
+<Tab value="@/main.ts">
 
 ```ts
 import ProgressBar from "@/components/ProgressBar.vue";
@@ -642,8 +640,8 @@ app.mount("#app");
 
 ## 路由元信息, 路由过渡动画
 
-<Tabs>
-<Tab label="@/router/index.ts" value="@/router/index.ts">
+<Tabs items={["@/router/index.ts", "@/App.vue"]}>
+<Tab value="@/router/index.ts">
 
 ```ts
 import {
@@ -688,7 +686,7 @@ export default router;
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <script setup lang="ts">
@@ -745,8 +743,8 @@ const router = createRouter({
 
 示例: 根据后端的响应, 动态添加路由
 
-<Tabs>
-<Tab label="vite.config.ts" value="vite.config.ts">
+<Tabs items={["vite.config.ts", "@/App.vue"]}>
+<Tab value="vite.config.ts">
 
 ```ts
 import { fileURLToPath, URL } from "node:url";
@@ -803,7 +801,7 @@ export default defineConfig({
 ```
 
 </Tab>
-<Tab label="@/App.vue" value="@/App.vue">
+<Tab value="@/App.vue">
 
 ```vue
 <script setup lang="ts">

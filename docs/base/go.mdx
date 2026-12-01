@@ -2,8 +2,6 @@
 title: "go"
 ---
 
-import { Tabs, Tab, Callout } from "@rspress/core/theme-original";
-
 | 术语             | 适用场景                                                         |
 | ---------------- | ---------------------------------------------------------------- |
 | 睡眠 (sleep)     | Machine OS 线程调用 `notesleep` 进入睡眠, 等待 `notewakeup` 唤醒 |
@@ -79,8 +77,8 @@ type slice struct {
 
 LIFO
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go", "go 2"]}>
+<Tab value="go">
 
 ```go
 import "fmt"
@@ -108,7 +106,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="go 2" value="go 2">
+<Tab value="go 2">
 
 ```go
 import "fmt"
@@ -201,8 +199,8 @@ func main() {
 
 interface 包含 2 个字段: 类型 T 和值 V, 只有 T 和 V 都是 nil 时, 接口才等于 nil
 
-<Tabs>
-<Tab label="Will not print" value="Will not print">
+<Tabs items={["Will not print", "Will print"]}>
+<Tab value="Will not print">
 
 ```go
 type MyError struct{}
@@ -227,7 +225,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="Will print" value="Will print">
+<Tab value="Will print">
 
 ```go
 type MyError struct{}
@@ -347,7 +345,7 @@ func main() {
 1. 使用 `b := a[1:3:3]` 强制 cap=len, append b 时 cap = len, 必然触发扩容
 2. 显式拷贝 `b := make([]int, 2); copy(b, a[1:3])`, 或 `b := slices.Clone(a[1:3])`
 
-<Callout type="warning">
+<Callout type="warn">
 
 Pitfall: 大数组的小切片导致的内存驻留: 例如从 100MB 大数组 data 中切片得到的 `data[:100]`, 会导致整个 100MB 大数组无法被 GC
 
@@ -390,8 +388,8 @@ s = s[:len(s) - 1]
 
 `slices.Delete(s, i, i+1)` 自动断开引用
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go"]}>
+<Tab value="go">
 
 ```go
 func main() {
@@ -691,8 +689,8 @@ type scase struct {
 3. 原子操作: 无锁操作
 4. 信号量: 控制并发访问的数量
 
-<Tabs>
-<Tab label="channel" value="channel">
+<Tabs items={["channel", "mutex", "原子操作", "信号量 channel", "信号量 semaphore"]}>
+<Tab value="channel">
 
 ```go
 func main() {
@@ -705,7 +703,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="mutex" value="mutex">
+<Tab value="mutex">
 
 ```go
 func main() {
@@ -727,7 +725,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="原子操作" value="原子操作">
+<Tab value="原子操作">
 
 ```go
 func main() {
@@ -746,7 +744,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="信号量 channel" value="信号量 channel">
+<Tab value="信号量 channel">
 
 ```go
 func main() {
@@ -767,7 +765,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="信号量 semaphore" value="信号量 semaphore">
+<Tab value="信号量 semaphore">
 
 ```go
 func main() {
@@ -1045,8 +1043,8 @@ context 的 3 种取消方式
 2. 超时取消: 使用 `context.WithTimeout()` 和 `context.WithDeadline` 创建的 context 调用 `time.AfterFunc` 启动定时器, 超时 timeout 或截止 deadline 时自动调用 cancel 函数关闭 ctx 的 done channel, 所有等待该 ctx 的 goroutine 都可以通过 `ctx.Done()` 收到取消信号
 3. 级联取消: 父 context 取消时, 所有子 context 会自动取消
 
-<Tabs>
-<Tab label="context.WithCancel" value="context.WithCancel">
+<Tabs items={["context.WithCancel", "context.WithDeadline, context.WithTimeout"]}>
+<Tab value="context.WithCancel">
 
 ```go
 ctx, cancel := context.WithCancel(context.Background())
@@ -1070,7 +1068,7 @@ time.Sleep(time.Second)
 ```
 
 </Tab>
-<Tab label="context.WithDeadline, context.WithTimeout" value="context.WithDeadline, context.WithTimeout">
+<Tab value="context.WithDeadline, context.WithTimeout">
 
 ```go
 ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -1267,8 +1265,8 @@ Go 的 interface 底层有两种数据结构: eface 和 iface
   - itab 存储动态类型 (例如 \*os.File)、接口类型 (例如 io.Reader)、方法表, 方法表是函数指针数组, 保存该动态类型实现的所有接口方法的地址
   - data 数据指针, 指向动态值
 
-<Tabs>
-<Tab label="eface" value="eface">
+<Tabs items={["eface", "iface"]}>
+<Tab value="eface">
 
 ```go
 type eface struct {
@@ -1278,7 +1276,7 @@ type eface struct {
 ```
 
 </Tab>
-<Tab label="iface" value="iface">
+<Tab value="iface">
 
 ```go
 type iface struct {
@@ -1602,8 +1600,8 @@ func main() {
 2. pprof 快照, 定位哪个函数分配的内存最多, 哪类 goroutine 的阻塞时间最长
 3. trace 录制, 看 GC 频率、goroutine 创建/阻塞/销毁、调度延迟
 
-<Tabs>
-<Tab label="Go runtime" value="Go runtime">
+<Tabs items={["Go runtime", "JS V8", "Go pprof", "Go trace", "go tool", "pprof commands"]}>
+<Tab value="Go runtime">
 
 ```go
 var m runtime.MemStats
@@ -1619,7 +1617,7 @@ fmt.Printf("Goroutines: %d\n", runtime.NumGoroutine())
 ```
 
 </Tab>
-<Tab label="JS V8" value="JS V8">
+<Tab value="JS V8">
 
 ```js
 import v8 from "v8";
@@ -1651,7 +1649,7 @@ obs.observe({ entryTypes: ["gc"] });
 ```
 
 </Tab>
-<Tab label="Go pprof" value="Go pprof">
+<Tab value="Go pprof">
 
 ```go
 import _ "net/http/pprof"
@@ -1662,7 +1660,7 @@ go func() {
 ```
 
 </Tab>
-<Tab label="Go trace" value="Go trace">
+<Tab value="Go trace">
 
 ```go
 import "runtime/trace"
@@ -1673,7 +1671,7 @@ defer trace.Stop()
 ```
 
 </Tab>
-<Tab label="go tool" value="go tool">
+<Tab value="go tool">
 
 ```bash
 # heap 快照
@@ -1690,7 +1688,7 @@ go tool trace trace.out
 ```
 
 </Tab>
-<Tab label="pprof commands" value="pprof commands">
+<Tab value="pprof commands">
 
 ```bash
 top 20        # 按当前内存分配量降序排序的前 20 个函数
@@ -1849,8 +1847,8 @@ Go 通过「混合写屏障」和「弱三色不变性」解决并发标记清�
 
 实验 1: `GODEBUG=gctrace=1`
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go", "bash"]}>
+<Tab value="go">
 
 ```go
 package main
@@ -1867,7 +1865,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="bash" value="bash">
+<Tab value="bash">
 
 ```bash
 go build -o ./main ./src/main.go
@@ -1879,8 +1877,8 @@ GODEBUG=gctrace=1 ./main
 
 实验 2: `go tool trace`
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go", "bash"]}>
+<Tab value="go">
 
 ```go
 package main
@@ -1922,7 +1920,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="bash" value="bash">
+<Tab value="bash">
 
 ```bash
 cd src && go build -o ./main . && ./main
@@ -1934,8 +1932,8 @@ go tool trace ./trace.out
 
 实验 3: `debug.ReadGCStats()`
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go", "bash"]}>
+<Tab value="go">
 
 ```go
 package main
@@ -1972,7 +1970,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="bash" value="bash">
+<Tab value="bash">
 
 ```bash
 go run ./src/main.go
@@ -1983,8 +1981,8 @@ go run ./src/main.go
 
 实验 4: `runtime.ReadMemStats()`
 
-<Tabs>
-<Tab label="go" value="go">
+<Tabs items={["go", "bash"]}>
+<Tab value="go">
 
 ```go
 package main
@@ -2022,7 +2020,7 @@ func main() {
 ```
 
 </Tab>
-<Tab label="bash" value="bash">
+<Tab value="bash">
 
 ```bash
 go run ./src/main.go

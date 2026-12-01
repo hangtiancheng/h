@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "theme/**"
-      - "rspress.config.ts"
+      - "public/**"
+      - "src/**"
+      - "source.config.ts"
+      - "vite.config.ts"
       - "tsconfig.json"
       - "package.json"
       - "pnpm-lock.yaml"
@@ -42,7 +44,7 @@ jobs:
         uses: actions/configure-pages@v4
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Build with Rspress
+      - name: Build with TanStack Start
         run: pnpm build
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

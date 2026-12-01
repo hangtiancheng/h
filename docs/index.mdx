@@ -1,28 +1,34 @@
 ---
-pageType: home
-hero:
-  badge: Yukino Homepage
-  name: Knowledge base
-  text: for engineers
-  tagline: "Yukino knowledge base"
-  actions:
-    - text: Browse Docs
-      link: /base/
-      theme: brand
-    - text: Open GitHub
-      link: https://github.com/hangtiancheng/h
-      theme: alt
-features:
-  - title: base
-    details: css, git, js/ts, go, linux, network · 6 notes
-    link: /base/
-    span: 4
-  - title: frontend
-    details: lit, next.js, pinia, react, react-router, rsc, sentry, vite, vitest, vue-router, vue3, zustand · 12 notes
-    link: /frontend/
-    span: 4
-  - title: backend
-    details: mysql, redis, mq, distributed system · 4 notes
-    link: /backend/
-    span: 4
+title: Yukino Homepage
+description: Yukino knowledge base
 ---
+
+<div className="home-hero">
+
+# Knowledge base
+
+<p className="home-hero-subtitle">for engineers</p>
+
+Yukino knowledge base
+
+<div className="home-actions">
+
+[Browse Docs](/h/base/)
+
+[Open GitHub](https://github.com/hangtiancheng/h)
+
+</div>
+</div>
+
+<Cards className="home-sections">
+  <Card title="base" href="/h/base/">
+    css, git, js/ts, go, linux, network · 6 notes
+  </Card>
+  <Card title="frontend" href="/h/frontend/">
+    lit, next.js, pinia, react, react-router, rsc, sentry, vite, vitest,
+    vue-router, vue3, zustand · 12 notes
+  </Card>
+  <Card title="backend" href="/h/backend/">
+    mysql, redis, mq, distributed system · 4 notes
+  </Card>
+</Cards>
