@@ -30,6 +30,26 @@ const llmExports = llms(source, {
 
 const search = createFromSource(source, { language: "multilingual" });
 
+export async function staticPaths() {
+  const pages = source.getPages();
+  if (pages.length === 0) {
+    throw new Error(
+      'No documentation pages found. Check `defineDocs({ dir: "docs" })` in src/lib/source.ts.',
+    );
+  }
+
+  return {
+    pages: [...new Set(pages.map((page) => htmlPath(page.slugs)))],
+    files: [
+      searchPath,
+      "/llms.txt",
+      "/llms-full.txt",
+      "/sitemap.xml",
+      ...pages.map((page) => markdownPath(page.path)),
+    ],
+  };
+}
+
 export async function getStaticResource(path: string) {
   if (path === searchPath) return search.staticGET();
 

@@ -9,7 +9,9 @@ import {
   DocsPage,
   DocsTitle,
   EditOnGitHub,
+  MarkdownCopyButton,
   PageLastUpdate,
+  ViewOptionsPopover,
 } from "fumadocs-ui/layouts/docs/page";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
 import defaultMdxComponents from "fumadocs-ui/mdx";
@@ -20,6 +22,7 @@ import { use } from "react";
 import { type DocPage, findPage, source } from "../lib/source";
 import {
   htmlPath,
+  markdownPath,
   siteUrl,
   repository,
   resumePath,
@@ -76,7 +79,6 @@ function Document({ page }: { page: DocPage }) {
         href={href && source.resolveHref(href, page)}
       />
     ),
-    pre: (props) => <defaultMdxComponents.pre {...props} data-line-numbers />,
     Accordion,
     Accordions,
     Mermaid,
@@ -97,6 +99,7 @@ function Document({ page }: { page: DocPage }) {
 
   const overview =
     page.path.endsWith("/index.mdx") || page.path.endsWith("/index.md");
+  const markdownUrl = markdownPath(page.path);
   return (
     <DocsLayout {...docsLayoutOptions} tree={source.pageTree}>
       <DocsPage toc={toc}>
@@ -111,6 +114,7 @@ function Document({ page }: { page: DocPage }) {
                   key={item.url}
                   id={slug(String(item.name))}
                   title={item.name}
+                  description={item.description}
                   href={item.url}
                 />
               ))}
@@ -118,6 +122,11 @@ function Document({ page }: { page: DocPage }) {
           )}
         </DocsBody>
         <div className="flex flex-wrap items-center gap-3">
+          <MarkdownCopyButton markdownUrl={markdownUrl} />
+          <ViewOptionsPopover
+            markdownUrl={markdownUrl}
+            githubUrl={`${repository}/blob/main/docs/${encodeURI(page.path)}`}
+          />
           <EditOnGitHub
             href={`${repository}/edit/main/docs/${encodeURI(page.path)}`}
           />

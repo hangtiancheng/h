@@ -13,6 +13,8 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - ".npmrc"
+      - ".node-version"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
@@ -38,12 +40,14 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v6
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: pnpm
       - name: Setup pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v5
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Type-check
+        run: pnpm typecheck
       - name: Build with TanStack Start
         run: pnpm build
       - name: Upload artifact
