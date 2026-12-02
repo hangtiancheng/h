@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="public/favicon.svg" alt="Yukino Homepage" width="96" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/h-icon.svg" />
+  <img src="public/h-mark.svg" alt="Yukino Homepage" width="96" />
+</picture>
 
 # Homepage
 

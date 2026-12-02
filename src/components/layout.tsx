@@ -23,7 +23,20 @@ export const layoutOptions: BaseLayoutProps = {
     url: basePath + "/",
     title: (
       <>
-        <img src={basePath + "/favicon.svg"} width={24} height={24} alt="" />
+        <img
+          src={basePath + "/h-mark.svg"}
+          width={24}
+          height={24}
+          alt=""
+          className="dark:hidden"
+        />
+        <img
+          src={basePath + "/h-icon.svg"}
+          width={24}
+          height={24}
+          alt=""
+          className="hidden dark:block"
+        />
         {siteName}
       </>
     ),
