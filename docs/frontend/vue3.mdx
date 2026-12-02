@@ -636,13 +636,13 @@ watch(
 
 ### watchEffect
 
-不需要指定依赖项, 自动侦听 (自动收集 watchEffectCallback 中的响应式依赖), 默认立即执行 watchEffectCallback
+不需要指定依赖项, 自动侦听 (自动收集 watchEffecCallback 中的响应式依赖), 默认立即执行 watchEffecCallback
 
 ```ts
 // 返回停止侦听的函数
 // 调用 watchHandle() 或 watchHandle.stop() 停止侦听
 const watchHandle = watchEffect(
-  // watchEffectCallback
+  // watchEffecCallback
   (onCleanup) => {
     console.log("[watchEffect]", msg.value, msg2.value);
     onCleanup(() => {
@@ -1126,13 +1126,13 @@ BoyDemo 发布, GirlDemo 订阅, 无需父组件参与
 <Tab value="bus.ts">
 
 ```ts
-// type TCallback = (...args: any[]) => void | Promise<void>
-interface ICallback {
+// type Callback = (...args: any[]) => void | Promise<void>
+interface Callback {
   (...args: any[]): void | Promise<void>;
 }
 
 class Bus {
-  evName2cbs: Map<string, Set<ICallback>> = new Map();
+  evName2cbs: Map<string, Set<Callback>> = new Map();
 
   // 发布
   pub(evName: string, ...args: unknown[]) {
@@ -1146,7 +1146,7 @@ class Bus {
   }
 
   // 订阅
-  sub(evName: string, cb: ICallback) {
+  sub(evName: string, cb: Callback) {
     const cbs = this.evName2cbs.get(evName);
     if (!cbs) {
       this.evName2cbs.set(evName, new Set([cb]));
@@ -1156,7 +1156,7 @@ class Bus {
   }
 
   // 取消订阅
-  off(evName: string, cb: ICallback) {
+  off(evName: string, cb: Callback) {
     const cbs = this.evName2cbs.get(evName);
     if (!cbs) {
       return;
@@ -1168,7 +1168,7 @@ class Bus {
   }
 
   // 订阅一次
-  once(evName: string, cb: ICallback) {
+  once(evName: string, cb: Callback) {
     const onceCb = (...args: Parameters<typeof cb>) => {
       cb.apply(this, args);
       this.off(evName, onceCb);
@@ -1361,13 +1361,13 @@ for (const [key, component] of Object.entries(GlobalComponents)) {
 import { reactive } from "vue";
 import RecursiveChild from "./RecursiveChild.vue";
 
-export interface ITreeNode {
+export interface TreeNode {
   name: string;
   checked: boolean;
-  children?: ITreeNode[];
+  children?: TreeNode[];
 }
 
-const data = reactive<ITreeNode[]>([
+const data = reactive<TreeNode[]>([
   { name: "1", checked: false },
   { name: "2", checked: true, children: [{ name: "2-1", checked: false }] },
   {
@@ -1401,14 +1401,14 @@ export default { name: "RecursiveChild" };
 </script> -->
 
 <script lang="ts" setup>
-import type { ITreeNode } from "./ParentDemo.vue";
+import type { TreeNode } from "./ParentDemo.vue";
 
-defineProps<{ data?: ITreeNode[] }>();
+defineProps<{ data?: TreeNode[] }>();
 // 可以自定义组件名
 // 不能同时使用 defineOptions 宏函数和 export default 默认导出
 defineOptions({ name: "RecursiveChild" });
 
-const check = (item: ITreeNode) => console.log(item);
+const check = (item: TreeNode) => console.log(item);
 </script>
 
 <template>
@@ -2247,12 +2247,12 @@ import {
   type VNode,
 } from "vue";
 
-interface IProps {
+interface Props {
   element: string | VNode;
 }
 
-const MyComponent: Component<IProps> = defineComponent<IProps>(
-  (props: IProps /** , ctx */) => {
+const MyComponent: Component<Props> = defineComponent<Props>(
+  (props: Props /** , ctx */) => {
     const { element } = props;
     const vNode: VNode = (
       <div>
@@ -2704,7 +2704,7 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import mitt from "mitt";
 
-interface IEncoding {
+interface Encoding {
   jsonMarshal<T extends object>(arg: T): string;
 }
 
@@ -2713,7 +2713,7 @@ const app = createApp(App);
 declare module "vue" {
   export interface ComponentCustomProperties {
     $env: string;
-    $encoding: IEncoding;
+    $encoding: Encoding;
     $bus: ReturnType<typeof mitt>;
   }
 }
@@ -3253,12 +3253,12 @@ export default defineConfig({
 <script setup lang="ts">
 import { h } from "vue";
 
-interface IProps {
+interface Props {
   type: "primary" | "danger";
 }
 
 // Vue 函数式编程
-const Btn = (props: IProps, ctx: any /** { attrs, emit, slots } */) => {
+const Btn = (props: Props, ctx: any /** { attrs, emit, slots } */) => {
   console.log("[btn] ctx", ctx);
   return h(
     "button", // type

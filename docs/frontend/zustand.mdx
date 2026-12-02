@@ -10,7 +10,7 @@ title: "zustand"
 ```ts
 import { create } from "zustand";
 
-interface ICntStore {
+interface CntStore {
   cnt: number;
   incCnt: () => void;
   decCnt: () => void;
@@ -18,7 +18,7 @@ interface ICntStore {
   getCnt: () => number;
 }
 
-const useCntStore = create<ICntStore>((set, get) => {
+const useCntStore = create<CntStore>((set, get) => {
   return {
     cnt: 0,
     incCnt: () => set((state) => ({ cnt: state.cnt + 1 })),
@@ -104,7 +104,7 @@ console.log(newData, newData === data);
 ```ts
 import { create } from "zustand";
 
-interface IGroup {
+interface Group {
   cnt: {
     female: number;
     male: number;
@@ -112,7 +112,7 @@ interface IGroup {
   addMale: () => void;
 }
 
-const useGroupStore = create<IGroup>((set) => ({
+const useGroupStore = create<Group>((set) => ({
   cnt: {
     female: 0,
     male: 1,
@@ -136,7 +136,7 @@ export default useGroupStore;
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 
-interface IGroup {
+interface Group {
   cnt: {
     female: number;
     male: number;
@@ -144,7 +144,7 @@ interface IGroup {
   addMale: () => void;
 }
 
-const useGroupStore = create<IGroup>()(
+const useGroupStore = create<Group>()(
   immer((set) => ({
     cnt: {
       female: 0,
@@ -221,7 +221,7 @@ console.log(newObj, obj);
 ```ts
 import { create } from "zustand";
 
-interface IKun {
+interface Kun {
   name: string;
   hobbies: {
     sing: string;
@@ -231,7 +231,7 @@ interface IKun {
   setDance: (newDance: string) => void;
 }
 
-const useKunStore = create<IKun>((set) => ({
+const useKunStore = create<Kun>((set) => ({
   name: "kun",
 
   hobbies: {
@@ -353,7 +353,7 @@ export default function App() {
 ```ts
 import { create } from "zustand";
 
-interface IKun {
+interface Kun {
   name: string;
   hobbies: {
     sing: string;
@@ -363,7 +363,7 @@ interface IKun {
   setDance: (newDance: string) => void;
 }
 
-const useKunStore = create<IKun>((set) => ({
+const useKunStore = create<Kun>((set) => ({
   name: "kun",
 
   hobbies: {
@@ -396,7 +396,7 @@ export default useKunStore;
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 
-interface IKun {
+interface Kun {
   name: string;
   hobbies: {
     sing: string;
@@ -406,7 +406,7 @@ interface IKun {
   setDance: (newDance: string) => void;
 }
 
-const useKunStore = create<IKun>()(
+const useKunStore = create<Kun>()(
   immer((set) => ({
     name: "kun",
 
@@ -440,7 +440,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 
-interface IKun {
+interface Kun {
   name: string;
   hobbies: {
     sing: string;
@@ -450,7 +450,7 @@ interface IKun {
   setDance: (newDance: string) => void;
 }
 
-const useKunStore = create<IKun>()(
+const useKunStore = create<Kun>()(
   immer(
     devtools(
       (set) => ({
@@ -492,7 +492,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 
-interface IKun {
+interface Kun {
   name: string;
   hobbies: {
     sing: string;
@@ -502,7 +502,7 @@ interface IKun {
   setDance: (newDance: string) => void;
 }
 
-const useKunStore = create<IKun>()(
+const useKunStore = create<Kun>()(
   immer(
     persist(
       (set) => ({
@@ -656,7 +656,7 @@ subscribe 订阅: state 的**任意属性**改变时, 都会触发 listener 的�
 ```ts
 import { create } from "zustand";
 
-interface IUser {
+interface User {
   name: string;
   age: number;
   setName: (newName: string) => void;
@@ -664,7 +664,7 @@ interface IUser {
   decAge: () => void;
 }
 
-const useUserStore = create<IUser>((set) => ({
+const useUserStore = create<User>((set) => ({
   name: "yukino",
   age: 18,
   setName: (newName: string) => set(() => ({ name: newName })),
@@ -781,7 +781,7 @@ subscribe + subscribeWithSelector 中间件: state 的**指定属性**改变时,
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 
-interface IUser {
+interface User {
   name: string;
   age: number;
   setName: (newName: string) => void;
@@ -789,7 +789,7 @@ interface IUser {
   decAge: () => void;
 }
 
-const useUserStore = create<IUser>()(
+const useUserStore = create<User>()(
   subscribeWithSelector((set) => ({
     name: "yukino",
     age: 18,

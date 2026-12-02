@@ -1158,24 +1158,24 @@ type OnChangeEvents = {
 
 ```ts
 // 泛型推断
-interface IUser {
+interface User {
   name: string;
   age: number;
 }
 
-type PromisifiedUser = Promise<IUser>;
+type PromisifiedUser = Promise<User>;
 
 type TryInferGenericsType<T> =
   T extends Promise<infer UnknownGenericsType>
     ? UnknownGenericsType // infer succeed
     : T; // infer failed
 
-// type InferredGenericsType = IUser
+// type InferredGenericsType = User
 type InferredGenericsType = TryInferGenericsType<PromisifiedUser>;
 const user: InferredGenericsType = { name: "yukino", age: 1 };
 
 // 递归的泛型推断
-type DeepPromisifiedUser = Promise<Promise<Promise<IUser>>>;
+type DeepPromisifiedUser = Promise<Promise<Promise<User>>>;
 type TryRecursivelyInferGenericsType<T> =
   T extends Promise<infer UnknownGenericsType>
     ? TryRecursivelyInferGenericsType<UnknownGenericsType>
@@ -1183,7 +1183,7 @@ type TryRecursivelyInferGenericsType<T> =
 type RecursivelyInferredGenericsType =
   TryRecursivelyInferGenericsType<DeepPromisifiedUser>;
 
-// type RecursivelyInferredGenericsType = IUser
+// type RecursivelyInferredGenericsType = User
 const user2: RecursivelyInferredGenericsType = { name: "yukino", age: 1 };
 ```
 

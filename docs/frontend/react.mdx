@@ -201,7 +201,7 @@ function genLargeList() {
 }
 genLargeList();
 
-const workLoop: IdleRequestCallback = (deadline) => {
+const workLoop: IdleRequesCallback = (deadline) => {
   if (deadline.timeRemaining() > 1 && largeList.length > 0) {
     const fn = largeList.shift()!;
     fn();
@@ -252,12 +252,12 @@ msgChan.port2.postMessage("Message from msgChan.port2");
 type ReactNode =
   null | undefined | boolean | number | string | ReactElement | ReactNode[];
 
-const Comp: ComponentType<IProps> = (props) => {
+const Comp: ComponentType<Props> = (props) => {
   const element: JSX.Element = <>Hello, React!</>;
   return element;
 };
 
-const HOC = (FC: FunctionComponent<IProps>) => {
+const HOC = (FC: FunctionComponent<Props>) => {
   const element: ReactElement = <FC />;
   return element;
 };
@@ -273,24 +273,24 @@ const HOC = (FC: FunctionComponent<IProps>) => {
 <Tab value="ParentDemo.tsx">
 
 ```tsx
-import ChildDemo, { type IUser } from "./ChildDemo";
+import ChildDemo, { type User } from "./ChildDemo";
 
 export default function ParentDemo() {
   return (
     <ChildDemo>
       {
         {
-          DefaultSlot: (props: IUser) => (
+          DefaultSlot: (props: User) => (
             <div>
               DefaultSlot name: {props.name}, age: {props.age}
             </div>
           ),
-          NamedSlot: (props: IUser) => (
+          NamedSlot: (props: User) => (
             <div>
               NamedSlot name: {props.name}, age: {props.age}
             </div>
           ),
-          ScopedSlot: (props: IUser) => (
+          ScopedSlot: (props: User) => (
             <div>
               ScopedSlot name: {props.name}, age: {props.age}
             </div>
@@ -306,26 +306,26 @@ export default function ParentDemo() {
 <Tab value="ChildDemo.tsx">
 
 ```tsx
-export interface IUser {
+export interface User {
   name: string;
   age: number;
 }
 
-interface IProps {
+interface Props {
   children: {
-    DefaultSlot: React.FC<IUser>;
-    NamedSlot: React.FC<IUser>;
-    ScopedSlot: React.FC<IUser>;
+    DefaultSlot: React.FC<User>;
+    NamedSlot: React.FC<User>;
+    ScopedSlot: React.FC<User>;
   };
 }
 
-const ChildDemo: React.FC<IProps> = (props: IProps) => {
+const ChildDemo: React.FC<Props> = (props: Props) => {
   const {
     children: { DefaultSlot, NamedSlot, ScopedSlot },
   } = props;
-  const defaultUser: IUser = { name: "default", age: 1 };
-  const namedUser: IUser = { name: "named", age: 2 };
-  const scopedUser: IUser = { name: "scoped", age: 3 };
+  const defaultUser: User = { name: "default", age: 1 };
+  const namedUser: User = { name: "named", age: 2 };
+  const scopedUser: User = { name: "scoped", age: 3 };
   const users = [defaultUser, namedUser, scopedUser];
 
   return (
@@ -522,19 +522,19 @@ const [
 ```tsx
 import { useReducer } from "react";
 
-interface IState {
+interface State {
   cnt: number;
 }
 
-interface IAction {
+interface Action {
   type: "add" | "sub";
   delta: number;
 }
 
 export default function App() {
-  const initialVal: IState = { cnt: 0 };
+  const initialVal: State = { cnt: 0 };
 
-  const reducer = (state: IState, action: IAction) => {
+  const reducer = (state: State, action: Action) => {
     switch (action.type) {
       case "add":
         return { cnt: state.cnt + action.delta };
@@ -545,7 +545,7 @@ export default function App() {
     }
   };
 
-  const init = (state: IState) => {
+  const init = (state: State) => {
     state.cnt += 528;
     return state; // { cnt: 528 }
   };
@@ -585,14 +585,14 @@ const state = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot?)
 ```ts
 import { useSyncExternalStore } from "react";
 
-type TCallback = () => void;
+type Callback = () => void;
 export default function useLocalStorage<T>(key: string, initialVal: T) {
-  let cb: TCallback | null = null;
+  let cb: Callback | null = null;
 
   // subscribe 订阅数据源的更新
   // subscribe 接收 React 提供的 onStoreChange 回调函数
   // 数据源更新时, 调用 onStoreChange
-  const subscribe = (onStoreChange: TCallback): TCallback => {
+  const subscribe = (onStoreChange: Callback): Callback => {
     // function() { checkIfSnapshotChanged(inst) && forceStoreRerender(fiber); }
     console.log("[subscribe] onStoreChange:", onStoreChange.toString());
 
@@ -650,7 +650,7 @@ export default function App() {
 ```ts
 import { useSyncExternalStore } from "react";
 
-interface IUseLocationHref {
+interface UseLocationHref {
   (): [
     url: string,
     push: (url: string) => void,
@@ -658,10 +658,10 @@ interface IUseLocationHref {
   ];
 }
 
-type TCallback = () => void;
+type Callback = () => void;
 
-export const useHistory: IUseLocationHref = () => {
-  const subscribe = (onStoreChange: TCallback): TCallback => {
+export const useHistory: UseLocationHref = () => {
+  const subscribe = (onStoreChange: Callback): Callback => {
     window.addEventListener("popstate", onStoreChange);
     return () => window.removeEventListener("popstate", onStoreChange);
   };
@@ -726,7 +726,7 @@ const [
 ```tsx
 import { useState, useTransition } from "react";
 
-interface IUser {
+interface User {
   id: number;
   name: string;
   age: number;
@@ -735,7 +735,7 @@ interface IUser {
 // chrome: 性能 -> cpu: 4 倍降速
 export default function App() {
   const [len, setLen] = useState(528);
-  const [list, setList] = useState<IUser[]>([]);
+  const [list, setList] = useState<User[]>([]);
 
   // 不阻塞 UI 的前提下更新 state
   const [isPending, startTransition] = useTransition();
@@ -746,7 +746,7 @@ export default function App() {
 
     fetch(`/api/list?len=${newVal}`)
       .then((res) => res.json())
-      .then((res: { list: IUser[] }) => {
+      .then((res: { list: User[] }) => {
         console.log(res);
         startTransition(() => setList(res.list));
       });
@@ -1157,13 +1157,13 @@ export default function App() {
 ```tsx
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 
-interface IExpose {
+interface Expose {
   cnt: number;
   addCnt: () => void;
 }
 
 // react@latest
-const Boy = ({ ref }: { ref: React.Ref<IExpose> }) => {
+const Boy = ({ ref }: { ref: React.Ref<Expose> }) => {
   const [cnt, setCnt] = useState(0);
   useImperativeHandle(
     ref, // 父组件通过子组件的 props 传递的 ref 对象
@@ -1191,7 +1191,7 @@ const Boy = ({ ref }: { ref: React.Ref<IExpose> }) => {
 };
 
 // react@18
-const Girl = forwardRef<IExpose /**  IProps */>((props, ref) => {
+const Girl = forwardRef<Expose /**  Props */>((props, ref) => {
   const [cnt, setCnt] = useState(0);
 
   useImperativeHandle(
@@ -1219,8 +1219,8 @@ const Girl = forwardRef<IExpose /**  IProps */>((props, ref) => {
 });
 
 export default function App() {
-  const boyRef = useRef<IExpose>(null);
-  const girlRef = useRef<IExpose>(null);
+  const boyRef = useRef<Expose>(null);
+  const girlRef = useRef<Expose>(null);
 
   const printChildRef = () => {
     console.log("[App] boyRef:", boyRef.current);
@@ -1254,15 +1254,15 @@ const ctx = createContext(initialVal);
 ```tsx
 import { createContext, useContext, useState } from "react";
 
-interface ICtxType {
+interface ContextType {
   cnt: number;
   setCnt: (cnt: number) => void;
 }
 
-const CntCtx = createContext<ICtxType>({} as ICtxType /* initialVal */);
+const CntCtx = createContext<ContextType>({} as ContextType /* initialVal */);
 
 function Child() {
-  const ctxVal = useContext<ICtxType>(CntCtx); // ctxVal: readonly
+  const ctxVal = useContext<ContextType>(CntCtx); // ctxVal: readonly
   const { cnt, setCnt } = ctxVal;
   return (
     <>
@@ -1273,7 +1273,7 @@ function Child() {
 }
 
 function Parent() {
-  const ctxVal = useContext<ICtxType>(CntCtx); // ctxVal: readonly
+  const ctxVal = useContext<ContextType>(CntCtx); // ctxVal: readonly
   const { cnt, setCnt } = ctxVal;
   return (
     <>
@@ -1330,16 +1330,16 @@ export default function App() {
 ```tsx
 import React, { useState } from "react";
 
-interface IProps {
+interface Props {
   user: { name: string };
 }
 
-const Boy = (props: IProps) => {
+const Boy = (props: Props) => {
   console.log("Boy update...");
   return <div>Boy name: {props.user.name}</div>;
 };
 
-const Girl = React.memo((props: IProps) => {
+const Girl = React.memo((props: Props) => {
   console.log("Girl update...");
   return <div>Girl name: {props.user.name}</div>;
 });
@@ -1473,7 +1473,7 @@ export default function App() {
 ```tsx
 import React, { type ChangeEvent, useCallback, useState } from "react";
 
-interface IProps {
+interface Props {
   cb: () => void;
 }
 
@@ -1481,12 +1481,12 @@ interface IProps {
 // React.memo 会缓存渲染结果
 // 使用 React.memo 包裹子组件, 避免父组件更新时, 不必要的子组件更新
 // 如果子组件的 props 没有改变, 则跳过子组件的更新
-const Boy = React.memo(({ cb }: IProps) => {
+const Boy = React.memo(({ cb }: Props) => {
   console.log("Boy update...");
   return <button onClick={cb}>Boy cb</button>;
 });
 
-const Girl = React.memo(({ cb }: IProps) => {
+const Girl = React.memo(({ cb }: Props) => {
   console.log("Girl update...");
   return <button onClick={cb}>Girl cb</button>;
 });
@@ -1591,13 +1591,13 @@ const reactElement /** jsxElement */ = createPortal(
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
-interface IProps {
+interface Props {
   header?: string;
   content?: string;
   footer?: string;
 }
 
-const Modal: React.FC<IProps> = (props: IProps) => {
+const Modal: React.FC<Props> = (props: Props) => {
   return createPortal(
     <>
       <header> {props.header ?? "header"} </header>
@@ -1912,9 +1912,9 @@ export default function App() {
 - formAction 可以作为 form 属性传递给表单组件, 或作为 formAction 属性传递给表单中的按钮组件
 
 ```ts
-const [state, formAction, isPending] = useActionState<IState, FormData>(
-  action, // (oldState: IState, formData: FormData) => Promise<IState>
-  initialState, // IState
+const [state, formAction, isPending] = useActionState<State, FormData>(
+  action, // (oldState: State, formData: FormData) => Promise<State>
+  initialState, // State
 );
 ```
 
@@ -2107,15 +2107,15 @@ export default function App() {
 ```tsx
 import { useImmerReducer } from "use-immer";
 
-interface IState {
+interface State {
   cnt: number;
 }
-interface IAction {
+interface Action {
   type: "add" | "sub";
   delta: number;
 }
 export default function App() {
-  const reducer = (draft: IState, action: IAction) => {
+  const reducer = (draft: State, action: Action) => {
     switch (action.type) {
       case "sub":
         // Either return a new value
@@ -2126,7 +2126,7 @@ export default function App() {
         break;
     }
   };
-  const [state, dispatch] = useImmerReducer<IState, IAction>(reducer, {
+  const [state, dispatch] = useImmerReducer<State, Action>(reducer, {
     cnt: 23,
   });
 

@@ -151,11 +151,11 @@ app/about
 import Link from "next/link";
 import { Component, Suspense } from "react";
 
-interface IState {
+interface State {
   cnt: number;
 }
 
-class AboutLayout extends Component<LayoutProps<"/about">, IState> {
+class AboutLayout extends Component<LayoutProps<"/about">, State> {
   state = { cnt: 0 };
 
   handleClick = () => {
@@ -192,11 +192,11 @@ export default AboutLayout;
 
 import { ReactNode, useState } from "react";
 
-interface IProps {
+interface Props {
   children: ReactNode;
 }
 
-const AboutTemplate = function (props: IProps) {
+const AboutTemplate = function (props: Props) {
   const [cnt, setCnt] = useState(0);
   const handleClick = () => setCnt(cnt + 1);
   // children: page.tsx
@@ -515,7 +515,7 @@ export async function GET(request: NextRequest) {
   });
 }
 
-interface IBody {
+interface Body {
   name: string;
   age: number;
 }
@@ -526,7 +526,7 @@ export async function POST(request: NextRequest) {
   // request.text()
   // request.blob()
   // request.arrayBuffer()
-  const body = (await request.json()) as IBody;
+  const body = (await request.json()) as Body;
   const { name, age } = body;
   return NextResponse.json(
     {
@@ -542,14 +542,14 @@ export async function POST(request: NextRequest) {
 ```ts
 import { NextRequest, NextResponse } from "next/server";
 
-interface IParams {
+interface Params {
   id: string;
 }
 
 // Export the uppercase 'GET' method name
 export async function GET(
   request: NextRequest,
-  { params }: { params: Promise<IParams> },
+  { params }: { params: Promise<Params> },
 ) {
   const { id } = await params;
   return NextResponse.json({
@@ -575,13 +575,13 @@ export async function GET() {
   return NextResponse.json({ code: 0, message: "Not logged in" });
 }
 
-interface IBody {
+interface Body {
   username: string;
   password: string;
 }
 
 export async function POST(request: NextRequest) {
-  const { username, password } = (await request.json()) as IBody;
+  const { username, password } = (await request.json()) as Body;
   if (username === "admin" && password === "pass") {
     const cookieStore = await cookies();
     cookieStore.set("token", "hangtiancheng", {
@@ -640,15 +640,15 @@ export async function POST(request: NextRequest) {
 import { useChat } from "@ai-sdk/react";
 import { Ref, useEffect, useImperativeHandle, useRef } from "react";
 
-export interface IExpose {
+export interface Expose {
   sendMessage: (message: { text: string }) => void;
 }
 
-interface IProps {
-  ref: Ref<IExpose>;
+interface Props {
+  ref: Ref<Expose>;
 }
 
-export default function Chat({ ref }: IProps) {
+export default function Chat({ ref }: Props) {
   const { messages, sendMessage } = useChat();
 
   // sendMessage({ text });
@@ -684,13 +684,13 @@ export default function Chat({ ref }: IProps) {
 "use client";
 
 import { ChangeEvent, Component, createRef, ReactNode } from "react";
-import Chat, { IExpose as IChatExpose } from "./components/chat";
+import Chat, { Expose as IChatExpose } from "./components/chat";
 
-interface IState {
+interface State {
   inputVal: string;
 }
 
-class ChatPage extends Component<{}, IState> {
+class ChatPage extends Component<{}, State> {
   state = {
     inputVal: "",
   };
@@ -900,7 +900,7 @@ export default nextConfig;
 ```tsx
 import { Suspense } from "react";
 
-interface IData {
+interface Data {
   list: { name: string; age: number }[];
 }
 
@@ -908,7 +908,7 @@ const DynamicComponent = async () => {
   "use cache"; // 缓存组件
   cacheLife();
   const res = await fetch("http://127.0.0.1:3000/api/data");
-  const data: IData = await res.json();
+  const data: Data = await res.json();
 
   return (
     <>
@@ -940,7 +940,7 @@ export default async function Home() {
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
-interface IData {
+interface Data {
   list: { name: string; age: number }[];
 }
 
@@ -953,7 +953,7 @@ const DynamicComponent = async () => {
     expire: 30, // 30s 后, 服务器收到请求, 服务器缓存失效, 同步生成新内容, 更新服务器缓存, 返回新内容给客户端
   });
   const res = await fetch("http://127.0.0.1:3000/api/data");
-  const data: IData = await res.json();
+  const data: Data = await res.json();
 
   return (
     <>
@@ -1377,9 +1377,9 @@ export default function Login() {
 - isPending 是否存在等待处理的表单提交
 
 ```ts
-const [state, formAction, isPending] = useActionState<IState, FormData>(
-  action, // (oldState: IState, formData: FormData) => Promise<IState>
-  initialState, // IState
+const [state, formAction, isPending] = useActionState<State, FormData>(
+  action, // (oldState: State, formData: FormData) => Promise<State>
+  initialState, // State
 );
 ```
 
@@ -1394,14 +1394,14 @@ const loginSchema = z.object({
   password: z.string().min(4).max(16),
 });
 
-export interface IState {
+export interface State {
   message: string;
 }
 
 export async function action(
-  oldState: IState,
+  oldState: State,
   formData: FormData,
-): Promise<IState> {
+): Promise<State> {
   return new Promise((resolve) => {
     console.log(oldState, Object.fromEntries(formData));
     setTimeout(() => {
@@ -1422,13 +1422,13 @@ export async function action(
 ```tsx
 "use client";
 
-import { action, IState } from "@/app/lib/login/actions";
+import { action, State } from "@/app/lib/login/actions";
 import { useActionState } from "react";
 
-const initialState: IState = { message: "" };
+const initialState: State = { message: "" };
 
 export default function Login() {
-  const [state, formAction, isPending] = useActionState<IState, FormData>(
+  const [state, formAction, isPending] = useActionState<State, FormData>(
     action,
     initialState,
   );
@@ -1516,13 +1516,13 @@ export const locales = ["en", "zh", "ja"] as const;
 // 默认语言
 export const defaultLocale = "en";
 
-export interface IResource {
+export interface Resource {
   title: string;
   description: string;
   keywords: string;
 }
 
-export async function getResource(locale: string): Promise<IResource> {
+export async function getResource(locale: string): Promise<Resource> {
   return import(`./${locale}.json`).then((module) => module.default);
 }
 ```
