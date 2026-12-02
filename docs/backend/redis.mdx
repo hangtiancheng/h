@@ -756,7 +756,9 @@ async function delLargeSet(client, largeSetKey, count = 100) {
     const { cursor: nextCursor, members } = await client.sScan(
       largeSetKey,
       cursor,
-      { COUNT: count },
+      {
+        COUNT: count,
+      },
     );
     cursor = nextCursor;
     if (members.length > 0) {

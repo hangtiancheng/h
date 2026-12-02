@@ -1904,7 +1904,7 @@ const flag = ref<boolean>(true);
   <button @click="flag = !flag">mount/unMount</button>
   <!-- 默认 name="v" -->
   <Transition name="my-prefix">
-    <div v-if="flag" class="w-50 h-50 bg-lime-200">TransitionDemo</div>
+    <div v-if="flag" class="h-50 w-50 bg-lime-200">TransitionDemo</div>
   </Transition>
 </template>
 
@@ -1953,7 +1953,7 @@ const flag = ref<boolean>(true);
     leaveActiveClass="animate__animated animate__fadeOut"
     enterActiveClass="animate__animated animate__fadeIn"
   >
-    <div v-if="flag" class="w-50 h-50 bg-lime-200">TransitionDemo</div>
+    <div v-if="flag" class="h-50 w-50 bg-lime-200">TransitionDemo</div>
   </Transition>
 </template>
 ```
@@ -2112,7 +2112,7 @@ const flag = ref<boolean>(true);
     appearToClass="my-appear-to"
   >
     <!-- 只在首次渲染时应用 1 次过渡动画 -->
-    <div v-if="flag" class="w-50 h-50 bg-lime-200">TransitionDemo</div>
+    <div v-if="flag" class="h-50 w-50 bg-lime-200">TransitionDemo</div>
   </Transition>
 </template>
 
