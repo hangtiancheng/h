@@ -12,7 +12,12 @@ plugins=(git zsh-autosuggestions zsh-syntax-highlighting)
 source "$ZSH/oh-my-zsh.sh"
 export EDITOR="vim"
 
-export PATH="$PATH:$HOME/.local/bin"
+export PATH="$HOME/.local/bin:$PATH"
+
+__proxy__="localhost:7897"
+export HTTP_PROXY="http://$__proxy__"
+export HTTPS_PROXY="http://$__proxy__"
+export ALL_PROXY="socks5://$__proxy__"
 
 # C, C++
 export CC="clang" # "clang-cl"
@@ -20,10 +25,17 @@ export CXX="clang++" # "clang-cl"
 export CMAKE_GENERATOR="Ninja"
 
 # Go
-export PATH="$PATH:/usr/local/go/bin"
-export CGO_ENABLED=1
+export PATH="/usr/local/go/bin:$PATH"
+export CGO_ENABLED=0
 export GOPATH="$HOME/go"
 export GOBIN="$GOPATH/bin"
+
+unset GOROOT
+export GOPATH="$HOME/go"
+export GOBIN="$GOPATH/bin"
+export PATH="$GOBIN:$PATH"
+export GO111MODULE=on
+export GOPROXY=https://goproxy.cn
 
 # JavaScript nvm
 export NVM_DIR="$HOME/.nvm"
