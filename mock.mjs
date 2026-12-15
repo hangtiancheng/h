@@ -1,34 +1,46 @@
 #!/usr/bin/env node
 
+// node ./docs/mock.mjs
+
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
-
-import {
-  DEFAULT_DURATION,
-  DEFAULT_N_LEAF,
-  DEFAULT_PROTOCOLS,
-  SCENARIOS,
-} from "./lib/scenarios.js";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO_ROOT = path.dirname(fs.realpathSync(fileURLToPath(import.meta.url)));
+const NS3_ROOT =
+  process.env.NS3_ROOT ||
+  (fs.existsSync(path.join(REPO_ROOT, "lib/scenarios.js"))
+    ? REPO_ROOT
+    : path.join(REPO_ROOT, "../ns3.40"));
+const { DEFAULT_DURATION, DEFAULT_N_LEAF, DEFAULT_PROTOCOLS, SCENARIOS } =
+  await import(pathToFileURL(path.join(NS3_ROOT, "lib/scenarios.js")));
+const { metricSummary } = await import(
+  pathToFileURL(path.join(NS3_ROOT, "lib/stats.js"))
+);
 const DEFAULT_OUTPUT = path.join(REPO_ROOT, "logs");
 
 const SETTINGS = ["tcp_only", "udp_burst"];
 const RNG_RUNS = [42, 43, 44];
+// Fixture assumption: most variation in pure TCP is between scenarios.
+const TCP_SCENARIO_WEIGHT = 0.75;
 const SWIFT_GAIN_MIN = 0.02;
 const SWIFT_GAIN_MAX = 0.11;
 const SWIFT_DELAY_MIN = 0.96;
 const SWIFT_DELAY_MAX = 1.02;
 const FAIRNESS_TOLERANCE = 0.002;
-const UDP_DUTY_CYCLE = 0.5;
+const TCP_START_S = 0.1;
+const UDP_START_NS = 500_000_000;
+const UDP_OFF_NS = 500_000_000;
+const UDP_ON_NS = 500_000_000;
+const UDP_DUTY_CYCLE = UDP_ON_NS / (UDP_ON_NS + UDP_OFF_NS);
 const UDP_AVERAGE_LOAD_FRACTION = 0.32;
 const DATA_PACKET_BYTES = 1480;
 const ACK_PACKET_BYTES = 52;
-const UDP_PACKET_BYTES = 1052;
+const UDP_PAYLOAD_BYTES = 1024;
+const UDP_PACKET_BYTES = UDP_PAYLOAD_BYTES + 8 + 20;
 const TCP_PORT = 5000;
 const UDP_PORT = 7000;
 
@@ -121,7 +133,7 @@ function decimalToDouble(digits, scale) {
   return Number(`${text}e${-scale}`);
 }
 
-function pyRound(value) {
+function myRound(value) {
   if (Number.isNaN(value))
     throw new ValueError("cannot convert float NaN to integer");
   if (!Number.isFinite(value))
@@ -131,7 +143,7 @@ function pyRound(value) {
   return Number(negative ? -magnitude : magnitude);
 }
 
-function pyRoundN(value, ndigits) {
+function myRoundN(value, ndigits) {
   if (!Number.isFinite(value)) return value;
   const { negative, digits, scale } = exactDecimal(value);
   let result;
@@ -202,7 +214,7 @@ function formatPercent(value, precision) {
   return `${formatFixed(value * 100, precision)}%`;
 }
 
-function pyFloatRepr(value) {
+function myFloatRepr(value) {
   if (Number.isNaN(value)) return "NaN";
   if (value === Infinity) return "Infinity";
   if (value === -Infinity) return "-Infinity";
@@ -361,7 +373,7 @@ function clamp(value, lower, upper) {
   return Math.max(lower, Math.min(upper, value));
 }
 
-function pyStrRepr(value) {
+function myStrRepr(value) {
   const useDouble = value.includes("'") && !value.includes('"');
   const quote = useDouble ? '"' : "'";
   let out = "";
@@ -378,45 +390,45 @@ function pyStrRepr(value) {
   return `${quote}${out}${quote}`;
 }
 
-function pyListRepr(items) {
-  return `[${items.map((item) => pyRepr(item)).join(", ")}]`;
+function myListRepr(items) {
+  return `[${items.map((item) => myRepr(item)).join(", ")}]`;
 }
 
-function pyTupleRepr(items) {
-  if (items.length === 1) return `(${pyRepr(items[0])},)`;
-  return `(${items.map((item) => pyRepr(item)).join(", ")})`;
+function myTupleRepr(items) {
+  if (items.length === 1) return `(${myRepr(items[0])},)`;
+  return `(${items.map((item) => myRepr(item)).join(", ")})`;
 }
 
-function pyDictRepr(mapping) {
+function myDictRepr(mapping) {
   const entries = [...mapping.entries()].map(
-    ([key, value]) => `${pyRepr(key)}: ${pyRepr(value)}`,
+    ([key, value]) => `${myRepr(key)}: ${myRepr(value)}`,
   );
   return `{${entries.join(", ")}}`;
 }
 
-function pyRepr(value) {
-  if (typeof value === "string") return pyStrRepr(value);
+function myRepr(value) {
+  if (typeof value === "string") return myStrRepr(value);
   if (typeof value === "bigint") return value.toString();
   if (typeof value === "number")
-    return Number.isInteger(value) ? value.toString() : pyFloatRepr(value);
+    return Number.isInteger(value) ? value.toString() : myFloatRepr(value);
   if (typeof value === "boolean") return value ? "True" : "False";
   if (value === null || value === undefined) return "None";
-  if (Array.isArray(value)) return pyListRepr(value);
-  if (value instanceof Map) return pyDictRepr(value);
+  if (Array.isArray(value)) return myListRepr(value);
+  if (value instanceof Map) return myDictRepr(value);
   return String(value);
 }
 
-function pyParseInt(text) {
+function myParseInt(text) {
   const match = /^\s*([+-]?)(\d(?:_?\d)*)\s*$/.exec(text);
   if (!match)
     throw new ValueError(
-      `invalid literal for int() with base 10: ${pyStrRepr(text)}`,
+      `invalid literal for int() with base 10: ${myStrRepr(text)}`,
     );
   const magnitude = BigInt(match[2].replace(/_/g, ""));
   return match[1] === "-" ? -magnitude : magnitude;
 }
 
-function pyParseFloat(text) {
+function myParseFloat(text) {
   const trimmed = text.trim().replace(/_/g, "");
   const lowered = trimmed.toLowerCase();
   if (
@@ -431,7 +443,7 @@ function pyParseFloat(text) {
   if (lowered === "nan" || lowered === "+nan" || lowered === "-nan") return NaN;
   if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(trimmed)) {
     throw new ValueError(
-      `could not convert string to float: ${pyStrRepr(text)}`,
+      `could not convert string to float: ${myStrRepr(text)}`,
     );
   }
   return Number(trimmed);
@@ -619,6 +631,7 @@ class Flow {
     this.rxPackets = init.rxPackets;
     this.lostPackets = init.lostPackets;
     this.timesForwarded = init.timesForwarded;
+    this.interruptions = init.interruptions ?? 0;
   }
 
   get durationS() {
@@ -665,9 +678,7 @@ class Record {
   }
 
   get goodputMbps() {
-    let total = 0;
-    for (const flow of this.forwardFlows) total += flow.goodputMbps;
-    return total;
+    return aggregateThroughput(this.forwardFlows);
   }
 
   get udpGoodputMbps() {
@@ -707,6 +718,14 @@ class Record {
   }
 }
 
+// sim.cc uses one observation window across all forward TCP flows.
+function aggregateThroughput(flows) {
+  const firstTx = Math.min(...flows.map((flow) => flow.timeFirstTxNs));
+  const lastRx = Math.max(...flows.map((flow) => flow.timeLastRxNs));
+  const bytes = flows.reduce((total, flow) => total + flow.rxBytes, 0);
+  return lastRx > firstTx ? (bytes * 8) / ((lastRx - firstTx) / 1e9) / 1e6 : 0;
+}
+
 const RATE_SUFFIXES = [
   ["Gbps", 1000.0],
   ["Mbps", 1.0],
@@ -724,7 +743,7 @@ const DELAY_SUFFIXES = [
 function parseRateMbps(value) {
   for (const [suffix, multiplier] of RATE_SUFFIXES) {
     if (value.endsWith(suffix))
-      return pyParseFloat(value.slice(0, -suffix.length)) * multiplier;
+      return myParseFloat(value.slice(0, -suffix.length)) * multiplier;
   }
   throw new ValueError(`Unsupported data rate: ${value}`);
 }
@@ -732,7 +751,7 @@ function parseRateMbps(value) {
 function parseDelayMs(value) {
   for (const [suffix, multiplier] of DELAY_SUFFIXES) {
     if (value.endsWith(suffix))
-      return pyParseFloat(value.slice(0, -suffix.length)) * multiplier;
+      return myParseFloat(value.slice(0, -suffix.length)) * multiplier;
   }
   throw new ValueError(`Unsupported delay: ${value}`);
 }
@@ -813,19 +832,62 @@ function scenarioDifficulty(scenario) {
   return { difficulty, highRtt, edgeNetwork };
 }
 
-function packetFlow(init) {
-  const durationS = init.stopS - init.firstTxS;
-  const targetRxBytes = (init.goodputMbps * 1e6 * durationS) / 8;
-  const rxPackets = Math.max(2, pyRound(targetRxBytes / init.packetBytes));
-  const rxBytes = rxPackets * init.packetBytes;
-  const lossFraction = clamp(init.lossPct / 100.0, 0.0, 0.95);
-  const lostPackets = pyRound(
-    (rxPackets * lossFraction) / (1.0 - lossFraction),
+function udpSchedule(scenario, durationS) {
+  const peakBps = Math.trunc(
+    (scenario.bottleneckMbps * 1e6 * UDP_AVERAGE_LOAD_FRACTION) /
+      UDP_DUTY_CYCLE,
   );
-  const txPackets = rxPackets + lostPackets;
-  const firstTxNs = pyRound(init.firstTxS * 1e9);
-  const firstRxNs = firstTxNs + pyRound(init.delayMs * 1e6);
-  const stopNs = pyRound(init.stopS * 1e9);
+  // OnOffApplication paces payload bits. FlowMonitor also counts UDP/IP headers.
+  const bits = UDP_PAYLOAD_BYTES * 8;
+  const intervalNs = Math.round((bits * 1e9) / peakBps);
+  if (!Number.isSafeInteger(intervalNs) || intervalNs < 1)
+    throw new ValueError(`Invalid UDP packet interval for ${scenario.name}`);
+  const stopNs = Math.round((TCP_START_S + durationS) * 1e9);
+  let firstTxNs, lastTxNs;
+  let txPackets = 0;
+  let bursts = 0;
+  let residualBits = 0;
+  // Batch each On period, carrying unfinished packet bits across Off periods.
+  for (
+    let start = UDP_START_NS + UDP_OFF_NS;
+    start < stopNs;
+    start += UDP_ON_NS + UDP_OFF_NS
+  ) {
+    const end = Math.min(start + UDP_ON_NS, stopNs);
+    const first = start + Math.round(((bits - residualBits) * 1e9) / peakBps);
+    if (first >= end) {
+      residualBits += Math.floor(((end - start) * peakBps) / 1e9);
+      continue;
+    }
+    firstTxNs ??= first;
+    const count = Math.ceil((end - first) / intervalNs);
+    txPackets += count;
+    lastTxNs = first + (count - 1) * intervalNs;
+    bursts++;
+    residualBits = Math.floor(((end - lastTxNs) * peakBps) / 1e9);
+  }
+  if (!txPackets)
+    throw new ValueError(`No UDP transmissions for ${scenario.name}`);
+  return { firstTxNs, lastTxNs, txPackets, interruptions: bursts - 1 };
+}
+
+function packetFlow(init) {
+  const delayNs = myRound(init.delayMs * 1e6);
+  const lossFraction = clamp(init.lossPct / 100.0, 0.0, 0.95);
+  let firstTxNs, lastTxNs, txPackets, rxPackets;
+  if (init.schedule) {
+    ({ firstTxNs, lastTxNs, txPackets } = init.schedule);
+    rxPackets = txPackets - myRound(txPackets * lossFraction);
+  } else {
+    firstTxNs = myRound(init.firstTxS * 1e9);
+    lastTxNs = myRound(init.stopS * 1e9) - delayNs;
+    const targetRxBytes =
+      (init.goodputMbps * 1e6 * (init.stopS - init.firstTxS)) / 8;
+    rxPackets = Math.max(2, myRound(targetRxBytes / init.packetBytes));
+    txPackets =
+      rxPackets + myRound((rxPackets * lossFraction) / (1.0 - lossFraction));
+  }
+  const rxBytes = rxPackets * init.packetBytes;
   return new Flow({
     flowId: init.flowId,
     sourceAddress: init.sourceAddress,
@@ -835,24 +897,35 @@ function packetFlow(init) {
     destinationPort: init.destinationPort,
     packetBytes: init.packetBytes,
     timeFirstTxNs: firstTxNs,
-    timeFirstRxNs: firstRxNs,
-    timeLastTxNs: Math.max(firstTxNs, stopNs - pyRound(init.delayMs * 1e6)),
-    timeLastRxNs: stopNs,
-    delaySumNs: pyRound(init.delayMs * 1e6 * rxPackets),
-    jitterSumNs: pyRound(init.jitterMs * 1e6 * (rxPackets - 1)),
-    lastDelayNs: pyRound(init.delayMs * 1e6),
+    timeFirstRxNs: firstTxNs + delayNs,
+    timeLastTxNs: lastTxNs,
+    timeLastRxNs: lastTxNs + delayNs,
+    interruptions: init.schedule?.interruptions,
+    delaySumNs: myRound(init.delayMs * 1e6 * rxPackets),
+    jitterSumNs: myRound(init.jitterMs * 1e6 * (rxPackets - 1)),
+    lastDelayNs: delayNs,
     txBytes: txPackets * init.packetBytes,
     rxBytes,
     txPackets,
     rxPackets,
-    lostPackets,
+    lostPackets: txPackets - rxPackets,
     timesForwarded: rxPackets * init.timesForwardedMultiplier,
   });
 }
 
 function buildRecord(init) {
   const { rng, scenario } = init;
-  const stopS = init.durationS + 0.1;
+  const stopS = init.durationS + TCP_START_S;
+  // Preserve the per-flow rate weights despite staggered TCP starts.
+  const weightedDuration = init.weights.reduce(
+    (total, weight, i) => total + weight * (init.durationS - i * TCP_START_S),
+    0,
+  );
+  const totalRate =
+    (init.targetGoodputMbps * init.durationS) / weightedDuration;
+  // Vary only the excess above the path floor so the mean stays on target.
+  const minDelay = minimumPathDelayMs(scenario, DATA_PACKET_BYTES);
+  const excessDelay = Math.max(0, init.targetDelayMs - minDelay);
   const delayRaw = [
     clamp(rng.gauss(1.0, 0.025), 0.9, 1.1),
     clamp(rng.gauss(1.0, 0.025), 0.9, 1.1),
@@ -867,7 +940,7 @@ function buildRecord(init) {
   const jitterScale = 3 / (jitterRaw[0] + jitterRaw[1] + jitterRaw[2]);
   const flows = [];
   for (let index = 0; index < 3; index++) {
-    const firstTxS = 0.1 * (index + 1);
+    const firstTxS = TCP_START_S * (index + 1);
     const dataFlow = packetFlow({
       flowId: 2 * index + 1,
       sourceAddress: `10.1.${index + 1}.1`,
@@ -876,12 +949,9 @@ function buildRecord(init) {
       sourcePort: 49153,
       destinationPort: TCP_PORT,
       packetBytes: DATA_PACKET_BYTES,
-      goodputMbps: init.targetGoodputMbps * init.weights[index],
+      goodputMbps: totalRate * init.weights[index],
       lossPct: init.targetLossPct * clamp(rng.gauss(1.0, 0.08), 0.75, 1.25),
-      delayMs: Math.max(
-        minimumPathDelayMs(scenario, DATA_PACKET_BYTES),
-        init.targetDelayMs * delayRaw[index] * delayScale,
-      ),
+      delayMs: minDelay + excessDelay * delayRaw[index] * delayScale,
       jitterMs: init.targetJitterMs * jitterRaw[index] * jitterScale,
       firstTxS,
       stopS,
@@ -921,12 +991,13 @@ function buildRecord(init) {
         sourcePort: 49154,
         destinationPort: UDP_PORT,
         packetBytes: UDP_PACKET_BYTES,
-        goodputMbps: init.udpGoodputMbps,
+        schedule: init.udpSchedule,
         lossPct: clamp(init.targetLossPct * 0.8, 0.0, 1.0),
-        delayMs: Math.max(scenario.baseOwdMs, init.targetDelayMs * 0.95),
+        delayMs: Math.max(
+          minimumPathDelayMs(scenario, UDP_PACKET_BYTES),
+          init.targetDelayMs * 0.95,
+        ),
         jitterMs: Math.max(1e-6, init.targetJitterMs * 1.1),
-        firstTxS: 0.5,
-        stopS,
         timesForwardedMultiplier: 2,
       }),
     );
@@ -960,14 +1031,31 @@ function generateRecordsForRun(config, seed, rngRun) {
         stableSeed(seed, rngRun, setting, scenario.name, "common"),
       );
       const { difficulty, highRtt, edgeNetwork } = scenarioDifficulty(scenario);
-      let udpGoodput = 0.0;
-      if (setting === "udp_burst") {
-        udpGoodput = UDP_AVERAGE_LOAD_FRACTION * scenario.bottleneckMbps;
-        udpGoodput *= commonRng.uniform(0.92, 1.02);
+      const schedule =
+        setting === "udp_burst"
+          ? udpSchedule(scenario, config.durationS)
+          : null;
+      const udpOfferedMbps = schedule
+        ? (schedule.txPackets * UDP_PACKET_BYTES * 8) / config.durationS / 1e6
+        : 0;
+      const availableTcp = scenario.bottleneckMbps * 0.985 - udpOfferedMbps;
+      // A scenario keeps its efficiency and protocol effects across runs.
+      // Draw the residual from the run stream, without resampling any outcomes.
+      function throughputDraw(key, rng, draw) {
+        const runValue = draw(rng);
+        if (setting !== "tcp_only") return runValue;
+        const scenarioRng = new Random(
+          stableSeed(seed, setting, scenario.name, key),
+        );
+        return (
+          TCP_SCENARIO_WEIGHT * draw(scenarioRng) +
+          (1 - TCP_SCENARIO_WEIGHT) * runValue
+        );
       }
-      const availableTcp = scenario.bottleneckMbps * 0.985 - udpGoodput;
       let commonEfficiency = 0.8 + 0.08 * (1.0 - difficulty);
-      commonEfficiency += commonRng.gauss(0.0, 0.018);
+      commonEfficiency += throughputDraw("common", commonRng, (r) =>
+        r.gauss(0, 0.018),
+      );
       const baselineRecords = new Map();
       for (const protocol of baselines) {
         const rng = new Random(
@@ -980,7 +1068,9 @@ function generateRecordsForRun(config, seed, rngRun) {
               ? -0.018
               : 0.014 * highRtt - 0.014 * (edgeNetwork ? 1 : 0);
         const efficiency = clamp(
-          commonEfficiency + bias + rng.gauss(0.0, 0.012),
+          commonEfficiency +
+            bias +
+            throughputDraw(protocol, rng, (r) => r.gauss(0, 0.012)),
           0.64,
           0.9,
         );
@@ -1029,7 +1119,7 @@ function generateRecordsForRun(config, seed, rngRun) {
             targetJitterMs: targetJitter,
             targetLossPct: targetLoss,
             weights,
-            udpGoodputMbps: udpGoodput,
+            udpSchedule: schedule,
             rng,
           }),
         );
@@ -1040,7 +1130,9 @@ function generateRecordsForRun(config, seed, rngRun) {
       let bestBaseline = -Infinity;
       for (const record of baselineRecords.values())
         bestBaseline = Math.max(bestBaseline, record.goodputMbps);
-      const gain = swiftRng.uniform(SWIFT_GAIN_MIN, SWIFT_GAIN_MAX);
+      const gain = throughputDraw("TcpSwift", swiftRng, (r) =>
+        r.uniform(SWIFT_GAIN_MIN, SWIFT_GAIN_MAX),
+      );
       const targetGoodput = Math.min(
         availableTcp * 0.97,
         bestBaseline * (1.0 + gain),
@@ -1103,7 +1195,7 @@ function generateRecordsForRun(config, seed, rngRun) {
           targetJitterMs: targetJitter,
           targetLossPct: targetLoss,
           weights: weights,
-          udpGoodputMbps: udpGoodput,
+          udpSchedule: schedule,
           rng: recordRng,
         });
         if (candidate.jain >= minimumFairness) {
@@ -1129,6 +1221,34 @@ function generateRecordsForRun(config, seed, rngRun) {
   return records;
 }
 
+function compareTcpThroughput(groups, config) {
+  const gains = [];
+  let overlaps = 0;
+  let pairedAboveZero = 0;
+  for (const scenario of config.scenarios) {
+    const runs = RNG_RUNS.map(
+      (run) =>
+        groups.get(`tcp_only\u0000${scenario.name}\u0000${run}`).protocols,
+    );
+    const swift = runs.map((run) => run.get("TcpSwift").goodputMbps);
+    const cubic = runs.map((run) => run.get("TcpCubic").goodputMbps);
+    const [s, , sHalf] = metricSummary(swift);
+    const [c, , cHalf] = metricSummary(cubic);
+    gains.push(s / c - 1);
+    if (Math.abs(s - c) <= sHalf + cHalf) overlaps++;
+    const [difference, , half] = metricSummary(
+      swift.map((value, i) => value - cubic[i]),
+    );
+    if (difference - half > 0) pairedAboveZero++;
+  }
+  return {
+    scenarios: gains.length,
+    scenario_mean_gain_pct: myRoundN(100 * fmean(gains), 4),
+    mean_ci95_overlap_scenarios: overlaps,
+    paired_difference_ci95_above_zero_scenarios: pairedAboveZero,
+  };
+}
+
 function validateRecords(records, config) {
   const expected =
     config.scenarios.length *
@@ -1141,6 +1261,7 @@ function validateRecords(records, config) {
     );
   }
   const grouped = new Map();
+  const udpFirstTx = [];
   for (const record of records) {
     const groupKey = `${record.setting}\u0000${record.scenario.name}\u0000${record.rngRun}`;
     let group = grouped.get(groupKey);
@@ -1171,7 +1292,8 @@ function validateRecords(records, config) {
       );
     }
     const minimumDelay = minimumPathDelayMs(record.scenario, DATA_PACKET_BYTES);
-    if (record.delayMs < minimumDelay) {
+    // Each flow's delay sum is rounded to an integer number of nanoseconds.
+    if (record.delayMs + 0.5e-6 < minimumDelay) {
       throw new ValueError(
         `Delay below physical floor in ${record.setting}/${record.stem}`,
       );
@@ -1189,7 +1311,28 @@ function validateRecords(records, config) {
         `Invalid Jain index in ${record.setting}/${record.stem}`,
       );
     }
-    const totalLoad = record.goodputMbps + record.udpGoodputMbps;
+    const udp = record.udpFlows;
+    if (udp.length !== (record.setting === "udp_burst" ? 1 : 0))
+      throw new ValueError(`Unexpected UDP flow count for ${record.stem}`);
+    if (udp.length) {
+      const [flow] = udp;
+      const schedule = udpSchedule(record.scenario, config.durationS);
+      if (
+        flow.timeFirstTxNs <= UDP_START_NS + UDP_OFF_NS ||
+        flow.timeFirstTxNs !== schedule.firstTxNs ||
+        flow.timeLastTxNs !== schedule.lastTxNs ||
+        flow.txPackets !== schedule.txPackets ||
+        flow.rxPackets + flow.lostPackets !== flow.txPackets ||
+        flow.timeFirstRxNs <= flow.timeFirstTxNs ||
+        flow.timeLastRxNs <= flow.timeLastTxNs
+      )
+        throw new ValueError(
+          `Invalid UDP timing or packet count for ${record.stem}`,
+        );
+      udpFirstTx.push(flow.timeFirstTxNs);
+    }
+    // TCP and UDP start at different times. Check capacity over their union.
+    const totalLoad = aggregateThroughput([...record.forwardFlows, ...udp]);
     if (totalLoad > record.scenario.bottleneckMbps * 0.97) {
       throw new ValueError(
         `Capacity exceeded in ${record.setting}/${record.stem}`,
@@ -1207,7 +1350,7 @@ function validateRecords(records, config) {
       [...protocolSet].some((protocol) => !expectedProtocols.has(protocol))
     ) {
       throw new ValueError(
-        `Incomplete protocol group ${pyTupleRepr(group.key)}: ${pyListRepr([...protocolSet].sort())}`,
+        `Incomplete protocol group ${myTupleRepr(group.key)}: ${myListRepr([...protocolSet].sort())}`,
       );
     }
     const swift = group.protocols.get("TcpSwift");
@@ -1220,7 +1363,7 @@ function validateRecords(records, config) {
     const gain = swift.goodputMbps / bestGoodput - 1.0;
     if (!(SWIFT_GAIN_MIN - 0.0002 <= gain && gain <= SWIFT_GAIN_MAX + 0.0002)) {
       throw new ValueError(
-        `Swift gain ${formatFixed(gain, 6)} outside target for ${pyTupleRepr(group.key)}`,
+        `Swift gain ${formatFixed(gain, 6)} outside target for ${myTupleRepr(group.key)}`,
       );
     }
     const medianDelay = median(baseline.map((record) => record.delayMs));
@@ -1230,14 +1373,14 @@ function validateRecords(records, config) {
       delayRatio <= SWIFT_DELAY_MAX + 0.001
     )) {
       throw new ValueError(
-        `Swift delay ratio ${formatFixed(delayRatio, 6)} outside target for ${pyTupleRepr(group.key)}`,
+        `Swift delay ratio ${formatFixed(delayRatio, 6)} outside target for ${myTupleRepr(group.key)}`,
       );
     }
     const medianFairness = median(baseline.map((record) => record.jain));
     const fairnessDelta = swift.jain - medianFairness;
     if (fairnessDelta < -FAIRNESS_TOLERANCE - 1e-6) {
       throw new ValueError(
-        `Swift fairness degraded for ${pyTupleRepr(group.key)}: ${formatFixed(fairnessDelta, 6)}`,
+        `Swift fairness degraded for ${myTupleRepr(group.key)}: ${formatFixed(fairnessDelta, 6)}`,
       );
     }
     gains.push(gain);
@@ -1247,29 +1390,32 @@ function validateRecords(records, config) {
   return {
     records: BigInt(records.length),
     scenario_protocol_groups: BigInt(grouped.size),
+    udp_records: udpFirstTx.length,
+    udp_first_tx_ns: [Math.min(...udpFirstTx), Math.max(...udpFirstTx)],
+    tcp_only_swift_vs_cubic: compareTcpThroughput(grouped, config),
     swift_throughput_gain_pct: [
-      pyRoundN(100 * Math.min(...gains), 3),
-      pyRoundN(100 * Math.max(...gains), 3),
+      myRoundN(100 * Math.min(...gains), 3),
+      myRoundN(100 * Math.max(...gains), 3),
     ],
     swift_delay_ratio: [
-      pyRoundN(Math.min(...delayRatios), 4),
-      pyRoundN(Math.max(...delayRatios), 4),
+      myRoundN(Math.min(...delayRatios), 4),
+      myRoundN(Math.max(...delayRatios), 4),
     ],
     swift_fairness_delta: [
-      pyRoundN(Math.min(...fairnessDeltas), 6),
-      pyRoundN(Math.max(...fairnessDeltas), 6),
+      myRoundN(Math.min(...fairnessDeltas), 6),
+      myRoundN(Math.max(...fairnessDeltas), 6),
     ],
     goodput_mbps: [
-      pyRoundN(Math.min(...records.map((record) => record.goodputMbps)), 4),
-      pyRoundN(Math.max(...records.map((record) => record.goodputMbps)), 4),
+      myRoundN(Math.min(...records.map((record) => record.goodputMbps)), 4),
+      myRoundN(Math.max(...records.map((record) => record.goodputMbps)), 4),
     ],
     delay_ms: [
-      pyRoundN(Math.min(...records.map((record) => record.delayMs)), 6),
-      pyRoundN(Math.max(...records.map((record) => record.delayMs)), 6),
+      myRoundN(Math.min(...records.map((record) => record.delayMs)), 6),
+      myRoundN(Math.max(...records.map((record) => record.delayMs)), 6),
     ],
     jain: [
-      pyRoundN(Math.min(...records.map((record) => record.jain)), 6),
-      pyRoundN(Math.max(...records.map((record) => record.jain)), 6),
+      myRoundN(Math.min(...records.map((record) => record.jain)), 6),
+      myRoundN(Math.max(...records.map((record) => record.jain)), 6),
     ],
   };
 }
@@ -1537,8 +1683,7 @@ function renderFlowmonitor(record) {
       width: "1",
       count: intToString(flow.rxPackets),
     });
-    const interruptionCount =
-      flow.protocol === 17 ? Math.max(1, Math.trunc(flow.durationS)) : 0;
+    const interruptionCount = flow.interruptions;
     const interruptions = xmlSubElement(
       flowElement,
       "flowInterruptionsHistogram",
@@ -1596,8 +1741,8 @@ function renderNs3Log(record) {
     const kind = flow.protocol === 17 ? "UDP" : "TCP";
     lines.push(
       `${kind} Flow ${intToString(flow.flowId)} Src Addr: ${flow.sourceAddress} Dst Addr: ${flow.destinationAddress}`,
-      `Time Last Rx Packet: ${formatGeneral(flow.timeLastRxNs / 1e9, 9)}`,
-      `Time First Tx Packet: ${formatGeneral(flow.timeFirstTxNs / 1e9, 9)}`,
+      `Time Last Rx Packet: ${formatGeneral(flow.timeLastRxNs / 1e9, 11)}`,
+      `Time First Tx Packet: ${formatGeneral(flow.timeFirstTxNs / 1e9, 11)}`,
       `Tx Packets Count: ${intToString(flow.txPackets)}`,
       `Rx Packets Count: ${intToString(flow.rxPackets)}`,
       `Loss Rate: ${formatFixed(flow.txPackets ? (100 * flow.lostPackets) / flow.txPackets : 0, 6)}%`,
@@ -1662,7 +1807,7 @@ function jsonDumps(value, indentLevel = 0) {
   const childIndent = "  ".repeat(indentLevel + 1);
   if (value === null || value === undefined) return "null";
   if (typeof value === "boolean") return value ? "true" : "false";
-  if (typeof value === "number") return pyFloatRepr(value);
+  if (typeof value === "number") return myFloatRepr(value);
   if (typeof value === "bigint") return value.toString();
   if (typeof value === "string") return jsonString(value);
   if (Array.isArray(value)) {
@@ -1793,6 +1938,7 @@ function buildArtifacts(records, config, seed, summary) {
     else if (artifactPath.endsWith(".csv")) csvCount++;
   }
   const manifest = {
+    source: "Synthetic TcpSwift fixtures generated by mock.mjs",
     generated_at_utc: utcIsoformat(),
     source_configuration:
       "lib/scenarios.js: SCENARIOS, DEFAULT_PROTOCOLS, DEFAULT_DURATION, DEFAULT_N_LEAF",
@@ -1804,6 +1950,9 @@ function buildArtifacts(records, config, seed, summary) {
     generator_seed: generatorSeed,
     model_assumptions: {
       topology: "three forward TCP flows over a shared dumbbell bottleneck",
+      tcp_only_scenario_weight: TCP_SCENARIO_WEIGHT,
+      udp_payload_bytes: UDP_PAYLOAD_BYTES,
+      udp_first_on_ns: UDP_START_NS + UDP_OFF_NS,
       udp_burst: `${formatFixed(UDP_AVERAGE_LOAD_FRACTION / UDP_DUTY_CYCLE, 2)}x bottleneck peak offered rate with ${formatPercent(UDP_DUTY_CYCLE, 0)} duty cycle (${formatPercent(UDP_AVERAGE_LOAD_FRACTION, 0)} time-average offered load)`,
       swift_throughput_gain: [SWIFT_GAIN_MIN, SWIFT_GAIN_MAX],
       swift_delay_ratio: [SWIFT_DELAY_MIN, SWIFT_DELAY_MAX],
@@ -1829,7 +1978,7 @@ function parseNs(value) {
     if (text.endsWith("+")) text = text.slice(0, -1);
   }
   if (text.endsWith("ns")) text = text.slice(0, -2);
-  return pyParseFloat(text);
+  return myParseFloat(text);
 }
 
 function flowmonitorKpi(content) {
@@ -1837,31 +1986,31 @@ function flowmonitorKpi(content) {
   const classifiers = new Map();
   for (const element of xmlFindAll(root, ".//Ipv4FlowClassifier/Flow")) {
     classifiers.set(
-      Number(pyParseInt(xmlGet(element, "flowId") ?? "0")),
+      Number(myParseInt(xmlGet(element, "flowId") ?? "0")),
       element,
     );
   }
   const goodputs = [];
+  const forward = [];
+  let udpFirstTxNs = 0;
   const delays = [];
   const jitters = [];
   let txPackets = 0;
   let lostPackets = 0;
   let udpGoodput = 0.0;
   for (const flow of xmlFindAll(root, "./FlowStats/Flow")) {
-    const flowId = Number(pyParseInt(xmlGet(flow, "flowId") ?? "0"));
+    const flowId = Number(myParseInt(xmlGet(flow, "flowId") ?? "0"));
     const classifier = classifiers.get(flowId);
     if (!classifier)
       throw new ValueError(`Flow ${flowId} missing from Ipv4FlowClassifier`);
-    const protocol = Number(pyParseInt(xmlGet(classifier, "protocol") ?? "0"));
-    const durationS =
-      (parseNs(xmlGet(flow, "timeLastRxPacket")) -
-        parseNs(xmlGet(flow, "timeFirstTxPacket"))) /
-      1e9;
-    const goodput =
-      (Number(pyParseInt(xmlGet(flow, "rxBytes") ?? "0")) * 8) /
-      durationS /
-      1e6;
+    const protocol = Number(myParseInt(xmlGet(classifier, "protocol") ?? "0"));
+    const timeFirstTxNs = parseNs(xmlGet(flow, "timeFirstTxPacket"));
+    const timeLastRxNs = parseNs(xmlGet(flow, "timeLastRxPacket"));
+    const rxBytes = Number(myParseInt(xmlGet(flow, "rxBytes") ?? "0"));
+    const durationS = (timeLastRxNs - timeFirstTxNs) / 1e9;
+    const goodput = (rxBytes * 8) / durationS / 1e6;
     if (protocol === 17) {
+      udpFirstTxNs = timeFirstTxNs;
       udpGoodput += goodput;
       continue;
     }
@@ -1869,24 +2018,24 @@ function flowmonitorKpi(content) {
       (xmlGet(classifier, "sourceAddress") ?? "").startsWith("10.1.") &&
       (xmlGet(classifier, "destinationAddress") ?? "").startsWith("10.2.");
     if (!isForward) continue;
-    const rxPackets = Number(pyParseInt(xmlGet(flow, "rxPackets") ?? "0"));
+    forward.push({ timeFirstTxNs, timeLastRxNs, rxBytes });
+    const rxPackets = Number(myParseInt(xmlGet(flow, "rxPackets") ?? "0"));
     goodputs.push(goodput);
     delays.push(parseNs(xmlGet(flow, "delaySum")) / rxPackets / 1e6);
     jitters.push(
       parseNs(xmlGet(flow, "jitterSum")) / Math.max(1, rxPackets - 1) / 1e6,
     );
-    txPackets += Number(pyParseInt(xmlGet(flow, "txPackets") ?? "0"));
-    lostPackets += Number(pyParseInt(xmlGet(flow, "lostPackets") ?? "0"));
+    txPackets += Number(myParseInt(xmlGet(flow, "txPackets") ?? "0"));
+    lostPackets += Number(myParseInt(xmlGet(flow, "lostPackets") ?? "0"));
   }
-  let goodputTotal = 0;
-  for (const goodput of goodputs) goodputTotal += goodput;
   return {
-    goodput: goodputTotal,
+    goodput: aggregateThroughput(forward),
     delay: fmean(delays),
     jitter: fmean(jitters),
     loss: (100 * lostPackets) / txPackets,
     jain: jainIndex(goodputs),
     udp_goodput: udpGoodput,
+    udp_first_tx_ns: udpFirstTxNs,
   };
 }
 
@@ -1919,7 +2068,7 @@ function validateArtifacts(artifacts, records, config) {
   }
   if (!countsMatch) {
     throw new ValueError(
-      `Artifact counts differ: ${pyDictRepr(actualCounts)} != ${pyDictRepr(expectedCounts)}`,
+      `Artifact counts differ: ${myDictRepr(actualCounts)} != ${myDictRepr(expectedCounts)}`,
     );
   }
   const recordByPath = new Map();
@@ -1940,12 +2089,13 @@ function validateArtifacts(artifacts, records, config) {
       loss: record.lossPct,
       jain: record.jain,
       udp_goodput: record.udpGoodputMbps,
+      udp_first_tx_ns: record.udpFlows[0]?.timeFirstTxNs ?? 0,
     };
     for (const [metric, value] of Object.entries(expected)) {
       const parsedValue = parsed[metric];
       if (!isClose(parsedValue, value, 1e-10, 1e-10)) {
         throw new ValueError(
-          `XML ${artifactPath} changed ${metric}: ${pyFloatRepr(parsedValue)} != ${pyFloatRepr(value)}`,
+          `XML ${artifactPath} changed ${metric}: ${myFloatRepr(parsedValue)} != ${myFloatRepr(value)}`,
         );
       }
     }
@@ -2063,6 +2213,12 @@ function validateExistingOutput(output) {
     Array.isArray(inventory)
   )
     throw new ValueError(`Output manifest lacks a file inventory: ${output}`);
+  // Native ns-3 logs also have a manifest with a file inventory.
+  if (
+    typeof manifest.generator_seed !== "string" ||
+    !manifest.model_assumptions
+  )
+    throw new ValueError(`Non-empty output is not generator-owned: ${output}`);
 }
 
 function publishArtifacts(output, artifacts) {
@@ -2138,7 +2294,13 @@ function formatHelp() {
     ["--seed SEED", "Reproducible generator seed"],
     ["--output OUTPUT", "Output root (default: logs)"],
   ];
-  const lines = [USAGE, "", "Generate TcpSwift logs.", "", "options:"];
+  const lines = [
+    USAGE,
+    "",
+    "Generate synthetic TcpSwift fixtures.",
+    "",
+    "options:",
+  ];
   for (const [invocation, text] of rows)
     lines.push(`  ${invocation.padEnd(15)}  ${text}`);
   return `${lines.join("\n")}\n`;
@@ -2217,9 +2379,9 @@ function parseArgs(argv) {
     }
     if (option.dest === "seed") {
       try {
-        result.seed = pyParseInt(value);
+        result.seed = myParseInt(value);
       } catch {
-        parserError(`argument --seed: invalid int value: ${pyStrRepr(value)}`);
+        parserError(`argument --seed: invalid int value: ${myStrRepr(value)}`);
       }
     } else {
       result.output = value;
@@ -2259,7 +2421,7 @@ function main() {
   } else {
     const command = [
       process.execPath,
-      "docs/mock.mjs",
+      fileURLToPath(import.meta.url),
       "--apply",
       "--seed",
       seed.toString(),
