@@ -2,6 +2,8 @@
 title: "electron"
 ---
 
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
 ## 脚手架
 
 ```bash
@@ -9,10 +11,263 @@ npx create-electron-app <my-app>
 
 pnpm create electron-app <my-app>
 ```
+
+### vscode 配置
+
+```json
+{
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "editor.defaultFormatter": "oxc.oxc-vscode"
+}
+```
+
+### electron-forge
+
+```ts
+import type { ForgeConfig } from '@electron-forge/shared-types';
+import { MakerSquirrel } from '@electron-forge/maker-squirrel';
+import { MakerZIP } from '@electron-forge/maker-zip';
+import { MakerDeb } from '@electron-forge/maker-deb';
+import { MakerRpm } from '@electron-forge/maker-rpm';
+import { VitePlugin } from '@electron-forge/plugin-vite';
+import { FusesPlugin } from '@electron-forge/plugin-fuses';
+import { FuseV1Options, FuseVersion } from '@electron/fuses';
+
+const config: ForgeConfig = {
+  packagerConfig: {
+    asar: true,
+  },
+  rebuildConfig: {},
+  makers: [
+    new MakerSquirrel({}),
+    new MakerZIP({}, ['darwin']),
+    new MakerRpm({}),
+    new MakerDeb({}),
+  ],
+  plugins: [
+    new VitePlugin({
+      // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
+      // If you are familiar with Vite configuration, it will look really familiar.
+      build: [
+        {
+          // `entry` is just an alias for `build.lib.entry` in the corresponding file of `config`.
+          entry: 'src/main.ts',
+          config: 'vite.main.config.mts',
+          target: 'main',
+        },
+        {
+          entry: 'src/preload.ts',
+          config: 'vite.preload.config.mts',
+          target: 'preload',
+        },
+      ],
+      renderer: [
+        {
+          name: 'main_window',
+          config: 'vite.renderer.config.mts',
+        },
+      ],
+    }),
+    // Fuses are used to enable/disable various Electron functionality
+    // at package time, before code signing the application
+    new FusesPlugin({
+      version: FuseVersion.V1,
+      // Disable ELECTRON_RUN_AS_NODE so the app binary cannot run as a Node.js interpreter.
+      [FuseV1Options.RunAsNode]: false,
+      // Encrypt the on-disk cookie store with operating system keys.
+      [FuseV1Options.EnableCookieEncryption]: true,
+      // Ignore NODE_OPTIONS and NODE_EXTRA_CA_CERTS from the environment.
+      [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+      // Disable Node.js inspector arguments and the SIGUSR1 inspector trigger.
+      [FuseV1Options.EnableNodeCliInspectArguments]: false,
+      // Verify the app.asar integrity hash when loading the archive.
+      [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+      // Load application code exclusively from app.asar.
+      [FuseV1Options.OnlyLoadAppFromAsar]: true,
+    }),
+  ],
+};
+
+export default config;
+```
+
 ## react 集成
 
 ```bash
+# 同时安装 @types/react -D
 pnpm add react --save-types
+# 同时安装 @types/react-dom -D
 pnpm add react-dom --save-types
+
+# 安装依赖, 同时更新锁文件
+pnpm install --no-frozen-lockfile
+
 pnpm approve-builds --all
+```
+
+## 工作原理
+
+App ready -> Create window -> Load preload.cjs -> Load renderer index.js -> Load renderer
+
+## 优雅展示窗口
+
+```ts
+const createWindow = () => {
+  // Create the browser window.
+  const mainWindow = new BrowserWindow({
+    width: 800,
+    height: 600,
+    // 不展示
+    show: false,
+    // 无边框窗口
+    frame: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+    },
+  });
+
+  // and load the index.html of the app.
+  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
+    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL);
+  } else {
+    mainWindow.loadFile(
+      path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`),
+    );
+  }
+
+  mainWindow.once("ready-to-show", () => {
+    mainWindow.show();
+  });
+
+  // Open the DevTools.
+  // mainWindow.webContents.openDevTools();
+};
+```
+
+设置 `frame: false` 无边框窗口后, 会导致 app 不可拖拽, 需要设置样式:
+
+```css
+@import 'tailwindcss';
+@plugin 'daisyui';
+
+/* Allow dragging the window. */
+@utility drag {
+  /* @apply [-webkit-app-region:drag]; */
+  -webkit-app-region: drag;
+}
+
+/* And note that if you have made the whole window draggable, you must also mark buttons as non-draggable, otherwise it would be impossible for users to click on them */
+@utility no-drag {
+  /* @apply [-webkit-app-region:no-drag]; */
+  -webkit-app-region: no-drag;
+}
+
+nav {
+  @apply drag;
+}
+
+.btn {
+  @apply no-drag;
+}
+```
+
+## 迁移到 preact
+
+<Tabs items={["tsconfig.json", "vite.renderer.config.mts", "@/app.tsx"]}>
+
+<Tab value="tsconfig.json">
+
+```json
+{
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "target": "ESNext",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowJs": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "verbatimModuleSyntax": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "paths": {
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/preact/compat/"],
+      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime"],
+      "react-dom": ["./node_modules/preact/compat/"],
+      "react-dom/*": ["./node_modules/preact/compat/*"]
+    }
+  },
+  "include": ["./src/**/*", "*.ts", "*.mts"]
+}
+```
+
+</Tab>
+
+<Tab value="vite.renderer.config.mts">
+
+```ts
+import { defineConfig } from "vite";
+// import react from '@vitejs/plugin-react';
+import preact from "@preact/preset-vite";
+import tailwindcss from "@tailwindcss/vite";
+
+// https://vitejs.dev/config
+export default defineConfig({
+  plugins: [
+    // react(),
+    preact(),
+    tailwindcss(),
+  ],
+  resolve: {
+    alias: {
+      react: "preact/compat",
+      "react-dom": "preact/compat",
+    },
+  },
+});
+```
+
+</Tab>
+
+<Tab value="@/app.tsx">
+
+```tsx
+// import { createRoot } from 'react-dom/client';
+// import Home from './home';
+
+// const root = createRoot(document.body);
+// root.render(<Home />);
+
+import { render } from 'preact';
+import Home from './home';
+
+render(<Home />, document.body);
+```
+
+</Tab>
+
+</Tabs>
+
+
+## 响应式 UI
+
+```tsx
+function Navbar() {
+  return (
+    // 小屏幕下, 应用 p-1 min-h-2
+    // 大屏幕下 (width >= 40rem /* 640px */), 应用 sm:p-2, sm:min-h-4
+    <nav className="navbar bg-base-100 shadow-sm sm:p-2 sm:min-h-4 p-1 min-h-2">
+    </nav>
+  );
+}
 ```
