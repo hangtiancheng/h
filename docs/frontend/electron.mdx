@@ -4,7 +4,7 @@ title: "electron"
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-## 脚手架
+## electron 脚手架
 
 ```bash
 npx create-electron-app <my-app>
@@ -109,7 +109,7 @@ pnpm approve-builds --all
 
 ## 工作原理
 
-App ready -> Create window -> Load preload.cjs -> Load renderer index.js -> Load renderer
+App ready -> Create window -> Load preload.cjs -> Load renderer index.js/renderer
 
 ## 优雅展示窗口
 
@@ -149,8 +149,8 @@ const createWindow = () => {
 设置 `frame: false` 无边框窗口后, 会导致 app 不可拖拽, 需要设置样式:
 
 ```css
-@import 'tailwindcss';
-@plugin 'daisyui';
+@import "tailwindcss";
+@plugin "daisyui";
 
 /* Allow dragging the window. */
 @utility drag {
@@ -164,7 +164,7 @@ const createWindow = () => {
   -webkit-app-region: no-drag;
 }
 
-nav {
+.header {
   @apply drag;
 }
 
@@ -243,23 +243,22 @@ export default defineConfig({
 
 ```tsx
 // import { createRoot } from 'react-dom/client';
-// import Home from './home';
+// import App from './app';
 
 // const root = createRoot(document.body);
-// root.render(<Home />);
+// root.render(<App />);
 
 import { render } from 'preact';
-import Home from './home';
+import App from './app';
 
-render(<Home />, document.body);
+render(<App />, document.body);
 ```
 
 </Tab>
 
 </Tabs>
 
-
-## 响应式 UI
+## tailwindcss 响应式 UI
 
 ```tsx
 function Navbar() {
@@ -270,4 +269,141 @@ function Navbar() {
     </nav>
   );
 }
+```
+
+## electron 进程模型
+
+### main 主进程
+
+**main 主进程**, 拥有 Node API (node:fs, node:child_process, ...)、electron 主进程 API、app 生命周期、BrowserWindow 原生窗口、原生 menu 菜单/tray 托盘/dialog 对话窗等, 主进程可以通过 ipcMain 与渲染进程通信; 一个 app 只有一个主进程, 一个主进程可以管理多个 BrowserWindow 原生窗口
+
+一个 app 只有一个主进程和 app 只允许一个实例是两个不同的概念, 如果需要限制 app 只允许一个实例，可以使用 `app.requestSingleInstanceLock()`, 并且通过 second-instance 事件处理重复启动
+
+### renderer 渲染进程
+
+**renderer 渲染进程**: 类似 chrome 进程模型, 通常每个 webContents 有一个渲染进程, 渲染进程包括
+
+> 世界: js 执行环境的隔离机制, 每个世界有独立的 js 上下文; electron 使用与 Chrome Extension Content Scripts 相同的上下文隔离机制
+
+- world 0 主世界, 执行页面 js 代码
+  - 页面 js 运行在 Chromium Web 环境中
+  - 主世界可以访问 Web API, 无法访问 Node API 和 electron 特权 API
+- world 999 隔离世界 (Chromium Isolated World), 执行 preload 脚本, preload 脚本可以通过 ipcRenderer 与主进程通信; preload 脚本通常在页面 js 代码前执行
+  - `contextIsolation: true` 时, preload 脚本运行在 world 999 隔离世界中
+  - 隔离世界也可以访问 Web API
+  - `sandbox: true` 时无法访问 Node API, 拥有受限的 electron 特权 API, 可以调用 contextBridge, ipcRenderer, webFrame, webUtils 等
+  - `sandbox: false` 时拥有 Node API 和 受限的 electron 特权 API
+
+主世界和隔离世界共享同一颗 DOM 树, 但是有独立的全局对象, 原型链, 执行环境等
+
+### IPC 路径
+
+| 方向                                  | 方法                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| 渲染进程 -\> 主进程, 单向通信         | preload.js `ipcRenderer.send`, main.js `ipcMain.on`                      |
+| 渲染进程 -\> 主进程, 请求响应         | preload.js `ipcRenderer.invoke`, main.js `ipcMain.handle`                |
+| 主进程 -\> 渲染进程, 主动推送         | main.js `webContents.send,.sendToFrame` -> preload.js `ipcRenderer.on`   |
+| 渲染进程 -\> 渲染进程, 通过主进程转发 | preload.js `ipcRenderer.send` -> main.js `webContents.send,.sendToFrame` |
+| 渲染进程 -\> 渲染进程, 直接通信       | MessageChannelMain + MessagePort                                         |
+
+contextBridge 用于在 js 世界中暴露 API
+
+```ts
+contextBridge.exposeInMainWorld('electronApi', {
+  isMac: process.platform === "darwin",
+  selectDir: () => ipcRenderer.invoke("dialog:select-directory"),
+  stop: () => ipcRenderer.send("conversion:stop"),
+})
+```
+
+页面 js 代码中调用
+
+```ts
+window.electronApi.isMac;
+
+await window.electronApi.selectDir();
+
+window.electronApi.stop();
+```
+
+渲染进程 -\> 主进程, 单向通信/请求响应/主动推送
+
+<Tabs items={["渲染进程 -> 主进程, 单向通信", "渲染进程 -> 主进程, 请求响应", "主进程 -> 渲染进程, 主动推送"]}>
+
+<Tab value="渲染进程 -> 主进程, 单向通信">
+
+适用于无需返回结果的操作
+
+```ts
+// preload.ts
+ipcRenderer.send('conversation:stop')
+
+// main.ts
+ipcMain.on("conversion:stop", (event) => {
+  converter.stop();
+});
+```
+
+</Tab>
+
+<Tab value="渲染进程 -> 主进程, 请求响应">
+
+适用于需要获取结果的操作
+
+```ts
+// preload.ts
+// invoke 返回 Promise 实例, 支持异步处理和错误传递
+const version = await ipcRenderer.invoke("app:get-version");
+
+// main.ts
+ipcMain.handle("app:get-version", () => {
+  return app.getVersion();
+});
+```
+
+</Tab>
+
+<Tab value="主进程 -> 渲染进程, 主动推送">
+
+适用于主进程主动推送
+
+```ts
+// main.ts
+win.webContents.send("conversion:progress", 50)
+
+// preload.ts
+ipcRenderer.on('conversion:progress', (_event, progress) => {
+  console.log(progress);
+})
+```
+
+</Tab>
+
+</Tabs>
+
+渲染进程 \<-\> 渲染进程, 通过主进程转发/直接通信
+
+建立连接后, 两个渲染进程可以通过 MessagePort 通信, 无需主进程转发
+
+```ts
+// main.ts
+import { MessageChannelMain } from 'electron';
+
+const { port1, port2 } = new MessageChannelMain();
+
+winA.webContents.postMessage(
+  "port", // channel
+  null, // message, send a message to the renderer process
+  [port1] // transfer, optionally transferring ownership of zero or more MessagePortMain objects
+  );
+winB.webContents.postMessage("port", null, [port2]);
+
+// preload.ts
+ipcRenderer.on("port", (event) => {
+  const port = event.ports[0];
+  port.onmessage = (event) => {
+    console.log(event.data);
+  };
+  port.postMessage("Hello");
+});
 ```
