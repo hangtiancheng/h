@@ -8,12 +8,21 @@ import {
   SearchDialogInput,
   SearchDialogList,
   SearchDialogOverlay,
+  TagsList,
+  TagsListItem,
   type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
-import { publicPath, searchPath } from "../lib/site";
+import { useState } from "react";
+import { publicPath, searchPath, sections } from "../lib/site";
+
+const scopes = [
+  { value: "", name: "全部" },
+  ...sections.map((value) => ({ value, name: value })),
+];
 
 export default function SiteSearch(props: SharedProps) {
-  const search = useStaticSearch({ from: publicPath(searchPath) });
+  const [tag, setTag] = useState("");
+  const search = useStaticSearch({ from: publicPath(searchPath), tag });
 
   return (
     <SearchDialog {...search} {...props}>
@@ -24,6 +33,28 @@ export default function SiteSearch(props: SharedProps) {
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
+        <TagsList
+          role="group"
+          aria-label="搜索范围"
+          className="px-3 py-2"
+          tag={tag}
+          onTagChange={(value) => setTag(value ?? "")}
+          onKeyDownCapture={(event) => {
+            // Keep Enter on a filter from opening the first search result.
+            if (event.key === "Enter") event.stopPropagation();
+          }}
+        >
+          {scopes.map(({ value, name }) => (
+            <TagsListItem
+              key={value}
+              value={value}
+              tabIndex={0}
+              aria-pressed={value === tag}
+            >
+              {name}
+            </TagsListItem>
+          ))}
+        </TagsList>
         <SearchDialogList />
       </SearchDialogContent>
     </SearchDialog>

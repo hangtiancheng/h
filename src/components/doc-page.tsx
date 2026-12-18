@@ -1,6 +1,6 @@
-import { getPageTreePeers } from "fumadocs-core/page-tree";
+import { findSiblings } from "fumadocs-core/page-tree";
 import { Accordion, Accordions } from "fumadocs-ui/components/accordion";
-import { Card, Cards } from "fumadocs-ui/components/card";
+import { Card, Cards, type CardProps } from "fumadocs-ui/components/card";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import {
@@ -21,6 +21,7 @@ import { use } from "react";
 import { type DocPage, source } from "../lib/source";
 import {
   canonicalPageUrl,
+  canonicalUrl,
   githubUrl,
   markdownPath,
   siteName,
@@ -47,14 +48,49 @@ export function pageHead(page: {
           ]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      {
+        rel: "alternate",
+        type: "text/markdown",
+        href: canonicalUrl(markdownPath(page.url)),
+      },
+    ],
   };
+}
+
+function indexItems(url: string) {
+  return findSiblings(source.getPageTree(), url).flatMap((node) => {
+    if (node.type === "folder" && node.index) return [node.index];
+    return node.type === "page" ? [node] : [];
+  });
+}
+
+function HomeCard(props: CardProps) {
+  const items = props.href ? indexItems(props.href.replace(/\/$/, "")) : [];
+  if (!items.length) return <Card {...props} />;
+  return (
+    <Card
+      {...props}
+      title={
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-lg font-semibold">{props.title}</span>
+          <span className="text-xs text-fd-muted-foreground">
+            {items.length} notes
+          </span>
+        </span>
+      }
+    >
+      {items.map((item) => item.name).join(", ")}
+    </Card>
+  );
 }
 
 export function DocumentPage({ page }: { page: DocPage }) {
   const { body: Body, toc, lastModified } = use(page.data.load());
   const components = {
     ...defaultMdxComponents,
+    Card: page.url === "/" ? HomeCard : Card,
     a: ({ href, ...props }) => (
       <defaultMdxComponents.a
         {...props}
@@ -79,19 +115,28 @@ export function DocumentPage({ page }: { page: DocPage }) {
     );
   }
 
-  const overview =
-    page.path.endsWith("/index.mdx") || page.path.endsWith("/index.md");
+  const tree = source.getPageTree();
+  const { title, description } = page.data;
+  const children = /\/index\.mdx?$/.test(page.path) ? indexItems(page.url) : [];
   const markdownUrl = markdownPath(page.url);
+  const fileUrl = `main/docs/${encodeURI(page.path)}`;
   return (
-    <DocsLayout {...docsLayoutOptions} tree={source.getPageTree()}>
+    <DocsLayout {...docsLayoutOptions} tree={tree} tabMode="top">
       <DocsPage toc={toc}>
-        <DocsTitle id={slug(page.data.title)}>{page.data.title}</DocsTitle>
-        <DocsDescription>{page.data.description}</DocsDescription>
+        <DocsTitle id={slug(title)}>{title}</DocsTitle>
+        <DocsDescription className="mb-0">{description}</DocsDescription>
+        <div className="flex flex-wrap items-center gap-2 border-b pb-5">
+          <MarkdownCopyButton markdownUrl={markdownUrl} />
+          <ViewOptionsPopover
+            markdownUrl={markdownUrl}
+            githubUrl={`${githubUrl}/blob/${fileUrl}`}
+          />
+        </div>
         <DocsBody className="document-content">
           <Body components={components} />
-          {overview && (
+          {children.length > 0 && (
             <Cards>
-              {getPageTreePeers(source.getPageTree(), page.url).map((item) => (
+              {children.map((item) => (
                 <Card
                   key={item.url}
                   id={slug(String(item.name))}
@@ -103,15 +148,8 @@ export function DocumentPage({ page }: { page: DocPage }) {
             </Cards>
           )}
         </DocsBody>
-        <div className="flex flex-wrap items-center gap-3">
-          <MarkdownCopyButton markdownUrl={markdownUrl} />
-          <ViewOptionsPopover
-            markdownUrl={markdownUrl}
-            githubUrl={`${githubUrl}/blob/main/docs/${encodeURI(page.path)}`}
-          />
-          <EditOnGitHub
-            href={`${githubUrl}/edit/main/docs/${encodeURI(page.path)}`}
-          />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <EditOnGitHub href={`${githubUrl}/edit/${fileUrl}`} />
           {lastModified !== undefined && <PageLastUpdate date={lastModified} />}
         </div>
       </DocsPage>

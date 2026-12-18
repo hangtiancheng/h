@@ -35,6 +35,13 @@ const translations = {
   "Open Sidebar(aria-label)": "打开侧栏",
   "Open Sidebar(sidebar)(aria-label)": "打开侧栏",
   "Open(page actions)": "打开",
+  "Open in GitHub(page actions)": "在 GitHub 中查看",
+  "Open in ChatGPT(page actions)": "在 ChatGPT 中打开",
+  "Open in Claude(page actions)": "在 Claude 中打开",
+  "Open in Cursor(page actions)": "在 Cursor 中打开",
+  "Open in Scira AI(page actions)": "在 Scira AI 中打开",
+  "Read {url}, I want to ask questions about it.(page actions)":
+    "请阅读 {url}，我想就这篇文档提问。",
   "Previous Page(pagination)": "上一页",
   "Search failed(search dialog)": "搜索失败",
   "Search(search dialog)": "搜索文档",

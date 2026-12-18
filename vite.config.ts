@@ -10,6 +10,11 @@ const preview = { host: "127.0.0.1", port: 4173 };
 
 export default defineConfig(
   async ({ command, isPreview, mode }): Promise<UserConfig> => {
+    // TanStack Start also uses Vite preview internally during prerendering.
+    if (isPreview && mode === "static-preview") {
+      return { base: siteBase, preview, appType: "mpa", build: { outDir } };
+    }
+
     const { pages, files } =
       command === "build"
         ? await (
@@ -20,7 +25,7 @@ export default defineConfig(
           ).module.staticPaths()
         : { pages: [], files: [] };
 
-    const app: UserConfig = {
+    return {
       base: siteBase,
       server: { port: 3000 },
       preview,
@@ -56,9 +61,5 @@ export default defineConfig(
         react(),
       ],
     };
-
-    return isPreview && mode === "static-preview"
-      ? { base: siteBase, preview, appType: "mpa", build: { outDir } }
-      : app;
   },
 );
