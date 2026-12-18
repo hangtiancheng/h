@@ -1,11 +1,13 @@
 import { createRouter } from "@tanstack/react-router";
+import { NotFound } from "./components/not-found";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
   return createRouter({
     routeTree,
-    trailingSlash: "preserve",
+    trailingSlash: "always",
     defaultPreload: "intent",
+    defaultNotFoundComponent: NotFound,
     scrollRestoration: true,
   });
 }

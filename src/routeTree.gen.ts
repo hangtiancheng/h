@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as R404RouteImport } from './routes/404'
+import { Route as SearchDotjsonRouteImport } from './routes/search[.]json'
+import { Route as Char123Char125DotmdRouteImport } from './routes/{$}[.]md'
+import { Route as Char123Char125DottxtRouteImport } from './routes/{$}[.]txt'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +26,67 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const R404Route = R404RouteImport.update({
+  id: '/404',
+  path: '/404',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchDotjsonRoute = SearchDotjsonRouteImport.update({
+  id: '/search.json',
+  path: '/search.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char123Char125DotmdRoute = Char123Char125DotmdRouteImport.update({
+  id: '/{$}.md',
+  path: '/{$}.md',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Char123Char125DottxtRoute = Char123Char125DottxtRouteImport.update({
+  id: '/{$}.txt',
+  path: '/{$}.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/404': typeof R404Route
+  '/search.json': typeof SearchDotjsonRoute
+  '/{$}.md': typeof Char123Char125DotmdRoute
+  '/{$}.txt': typeof Char123Char125DottxtRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/404': typeof R404Route
+  '/search.json': typeof SearchDotjsonRoute
+  '/{$}.md': typeof Char123Char125DotmdRoute
+  '/{$}.txt': typeof Char123Char125DottxtRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/404': typeof R404Route
+  '/search.json': typeof SearchDotjsonRoute
+  '/{$}.md': typeof Char123Char125DotmdRoute
+  '/{$}.txt': typeof Char123Char125DottxtRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$'
+  fullPaths: '/' | '/$' | '/404' | '/search.json' | '/{$}.md' | '/{$}.txt'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$'
-  id: '__root__' | '/' | '/$'
+  to: '/' | '/$' | '/404' | '/search.json' | '/{$}.md' | '/{$}.txt'
+  id: '__root__' | '/' | '/$' | '/404' | '/search.json' | '/{$}.md' | '/{$}.txt'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  R404Route: typeof R404Route
+  SearchDotjsonRoute: typeof SearchDotjsonRoute
+  Char123Char125DotmdRoute: typeof Char123Char125DotmdRoute
+  Char123Char125DottxtRoute: typeof Char123Char125DottxtRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +105,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/404': {
+      id: '/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof R404RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search.json': {
+      id: '/search.json'
+      path: '/search.json'
+      fullPath: '/search.json'
+      preLoaderRoute: typeof SearchDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/{$}.md': {
+      id: '/{$}.md'
+      path: '/{$}.md'
+      fullPath: '/{$}.md'
+      preLoaderRoute: typeof Char123Char125DotmdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/{$}.txt': {
+      id: '/{$}.txt'
+      path: '/{$}.txt'
+      fullPath: '/{$}.txt'
+      preLoaderRoute: typeof Char123Char125DottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  R404Route: R404Route,
+  SearchDotjsonRoute: SearchDotjsonRoute,
+  Char123Char125DotmdRoute: Char123Char125DotmdRoute,
+  Char123Char125DottxtRoute: Char123Char125DottxtRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

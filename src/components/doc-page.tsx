@@ -16,36 +16,25 @@ import {
 import { HomeLayout } from "fumadocs-ui/layouts/home";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
-import { notFound } from "@tanstack/react-router";
 import { slug } from "github-slugger";
 import { use } from "react";
-import { type DocPage, findPage, source } from "../lib/source";
+import { type DocPage, source } from "../lib/source";
 import {
-  htmlPath,
+  canonicalPageUrl,
+  githubUrl,
   markdownPath,
-  siteUrl,
-  repository,
-  resumePath,
   siteName,
 } from "../lib/site";
 import { docsLayoutOptions, layoutOptions } from "./layout";
 import { Mermaid } from "./mermaid";
 
-export async function loadPage(path: string) {
-  const page = findPage(path);
-  if (!page) throw notFound();
-  await page.data.load();
-  return {
-    path,
-    title: page.data.title,
-    description: page.data.description,
-    url: htmlPath(page.slugs),
-  };
-}
-
-export function pageHead(page: Awaited<ReturnType<typeof loadPage>>) {
+export function pageHead(page: {
+  title: string;
+  description?: string;
+  url: string;
+}) {
   const title = page.url === "/" ? siteName : `${page.title} | ${siteName}`;
-  const url = siteUrl + page.url;
+  const url = canonicalPageUrl(page.url);
   return {
     meta: [
       { title },
@@ -62,14 +51,7 @@ export function pageHead(page: Awaited<ReturnType<typeof loadPage>>) {
   };
 }
 
-export function RenderPage({ path }: { path: string }) {
-  const page = findPage(path);
-  if (!page) throw notFound();
-
-  return <Document page={page} />;
-}
-
-function Document({ page }: { page: DocPage }) {
+export function DocumentPage({ page }: { page: DocPage }) {
   const { body: Body, toc, lastModified } = use(page.data.load());
   const components = {
     ...defaultMdxComponents,
@@ -86,11 +68,11 @@ function Document({ page }: { page: DocPage }) {
     Tabs,
   } satisfies MDXComponents;
 
-  const path = htmlPath(page.slugs);
-  if (path === "/" || path === resumePath) {
+  const isHome = page.url === "/" || page.url === "/resume";
+  if (isHome) {
     return (
       <HomeLayout {...layoutOptions}>
-        <div className={path === "/" ? "home-content" : undefined}>
+        <div className={page.url === "/" ? "home-content" : undefined}>
           <Body components={components} />
         </div>
       </HomeLayout>
@@ -99,9 +81,9 @@ function Document({ page }: { page: DocPage }) {
 
   const overview =
     page.path.endsWith("/index.mdx") || page.path.endsWith("/index.md");
-  const markdownUrl = markdownPath(page.path);
+  const markdownUrl = markdownPath(page.url);
   return (
-    <DocsLayout {...docsLayoutOptions} tree={source.pageTree}>
+    <DocsLayout {...docsLayoutOptions} tree={source.getPageTree()}>
       <DocsPage toc={toc}>
         <DocsTitle id={slug(page.data.title)}>{page.data.title}</DocsTitle>
         <DocsDescription>{page.data.description}</DocsDescription>
@@ -109,7 +91,7 @@ function Document({ page }: { page: DocPage }) {
           <Body components={components} />
           {overview && (
             <Cards>
-              {getPageTreePeers(source.pageTree, page.url).map((item) => (
+              {getPageTreePeers(source.getPageTree(), page.url).map((item) => (
                 <Card
                   key={item.url}
                   id={slug(String(item.name))}
@@ -125,10 +107,10 @@ function Document({ page }: { page: DocPage }) {
           <MarkdownCopyButton markdownUrl={markdownUrl} />
           <ViewOptionsPopover
             markdownUrl={markdownUrl}
-            githubUrl={`${repository}/blob/main/docs/${encodeURI(page.path)}`}
+            githubUrl={`${githubUrl}/blob/main/docs/${encodeURI(page.path)}`}
           />
           <EditOnGitHub
-            href={`${repository}/edit/main/docs/${encodeURI(page.path)}`}
+            href={`${githubUrl}/edit/main/docs/${encodeURI(page.path)}`}
           />
           {lastModified !== undefined && <PageLastUpdate date={lastModified} />}
         </div>

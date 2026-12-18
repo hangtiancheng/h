@@ -1,8 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { loadPage, pageHead, RenderPage } from "../components/doc-page";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { DocumentPage, pageHead } from "../components/doc-page";
+import { source } from "../lib/source";
 
 export const Route = createFileRoute("/")({
-  loader: () => loadPage("/"),
+  loader: async () => {
+    const page = source.getPage([]);
+    if (!page) throw notFound();
+    await page.data.load();
+    return {
+      slugs: page.slugs,
+      title: page.data.title,
+      description: page.data.description,
+      url: page.url,
+    };
+  },
   head: ({ loaderData }) => (loaderData ? pageHead(loaderData) : {}),
-  component: () => <RenderPage path={Route.useLoaderData().path} />,
+  component: () => {
+    const { slugs } = Route.useLoaderData();
+    const page = source.getPage(slugs);
+    if (!page) throw notFound();
+    return <DocumentPage page={page} />;
+  },
 });

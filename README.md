@@ -58,7 +58,7 @@ pnpm dev       # start the dev server with HMR (http://localhost:3000/h/)
 ```
 h/
 ├── docs/                        # Markdown/MDX and per-section meta.json
-├── public/                      # static assets, robots.txt, and 404.html
+├── public/                      # static assets and robots.txt
 ├── src/                         # TanStack Start routes and Fumadocs UI
 ├── source.config.ts             # Fumadocs MDX plugins
 ├── vite.config.ts               # Vite and static prerendering at /h
@@ -67,7 +67,8 @@ h/
 
 ## Machine-readable outputs
 
-- `sitemap.xml`, `llms.txt`, and `llms-full.txt` are generated at the site root.
-- Every page has a Markdown version: replace the `.html` suffix of its URL with
-  `.md` (e.g. <https://hangtiancheng.github.io/h/base/js.md>). Section landing
-  pages use `index.md` (e.g. <https://hangtiancheng.github.io/h/base/index.md>).
+- `sitemap.xml`, `search.json`, `llms.txt`, and `llms-full.txt` are generated at the site root.
+- Every page has a Markdown version at the same route with `.md` appended after
+  removing the trailing slash (e.g. `/h/base/js/` ->
+  <https://hangtiancheng.github.io/h/base/js.md>). Section landing pages map to
+  `/h/base.md` and the home page maps to `/h/index.md`.

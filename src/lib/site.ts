@@ -1,32 +1,27 @@
-export const basePath = "/h";
-export const origin = "https://hangtiancheng.github.io";
-export const siteUrl = origin + basePath;
 export const siteName = "Yukino Homepage";
-export const description = "Yukino knowledge base";
-export const repository = "https://github.com/hangtiancheng/h";
-export const language = "zh-CN";
+export const siteDescription = "Yukino knowledge base";
+export const siteLanguage = "zh-CN";
+export const siteLocale = "zh_CN";
+export const siteOrigin = "https://hangtiancheng.github.io";
+export const siteBase = "/h/";
+export const githubUrl = "https://github.com/hangtiancheng/h";
 
-export const searchPath = "/search-index.json";
+export const searchPath = "/search.json";
 export const resumePath = "/resume/";
 export const sections = ["base", "backend", "frontend"];
 
-export function htmlPath(slugs: string[]) {
-  const path = "/" + slugs.join("/");
-  return slugs.length && !path.endsWith(".html") ? path + "/" : path;
+export function publicPath(path: string) {
+  return `${siteBase}${path.replace(/^\//, "")}`;
 }
 
-export function pageSlugs(file: string, slugs: string[]) {
-  if (/(^|\/)index\.mdx?$/.test(file)) return slugs;
-  return [...slugs.slice(0, -1), slugs.at(-1) + ".html"];
+export function canonicalUrl(path: string) {
+  return new URL(publicPath(path), siteOrigin).href;
 }
 
-export function markdownPath(file: string) {
-  return (
-    "/" +
-    file
-      .replace(/\.mdx$/, ".md")
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")
-  );
+export function canonicalPageUrl(url: string) {
+  return canonicalUrl(url === "/" ? "/" : `${url}/`);
+}
+
+export function markdownPath(url: string) {
+  return url === "/" ? "/index.md" : `${url}.md`;
 }
