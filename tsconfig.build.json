@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": false,
+    "experimentalDecorators": true,
+    "noEmit": false,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "./dist",
+    "rootDir": "./",
+    "sourceMap": true
+  },
+  "exclude": ["node_modules", "dist", "scripts/**/*.test.ts"],
+  "extends": "./tsconfig.json",
+  "include": ["scripts/**/*.ts"]
+}

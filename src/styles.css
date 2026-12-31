@@ -1,0 +1,21 @@
+@import "tailwindcss" source("./");
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+@theme {
+  --color-fd-primary: #4d7900;
+  --color-fd-primary-foreground: #fff;
+}
+
+.dark {
+  --color-fd-primary: #a3d929;
+  --color-fd-primary-foreground: #121212;
+}
+
+.resume-frame {
+  @apply block h-[calc(100dvh-var(--fd-nav-height,64px))] w-full border-0;
+}
+
+body:has(.resume-frame) #nd-nav {
+  @apply print:hidden;
+}

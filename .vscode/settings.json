@@ -1,0 +1,10 @@
+{
+  "files.associations": {
+    "*.css": "tailwindcss",
+    "*.mdx": "mdx"
+  },
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "[go]": {
+    "editor.defaultFormatter": "golang.go"
+  }
+}
